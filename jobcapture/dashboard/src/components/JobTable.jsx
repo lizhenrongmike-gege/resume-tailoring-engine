@@ -20,6 +20,7 @@ export default function JobTable({ jobs, columns, onDelete, onStatusChange }) {
             <th>Role</th>
             <th>Location</th>
             <th>Team</th>
+            <th>Network</th>
             <th>Link</th>
             <th>{dateLabel}</th>
             {showStatus && <th>Status</th>}
@@ -36,6 +37,13 @@ export default function JobTable({ jobs, columns, onDelete, onStatusChange }) {
                 <td className="td-role">{record.title}</td>
                 <td className="td-location">{record.location || "—"}</td>
                 <td className="td-team">{record.team || "—"}</td>
+                <td className="td-network">
+                  {record.network ? (
+                    <span className="status-badge status-network">Network</span>
+                  ) : (
+                    <span className="td-network-empty">—</span>
+                  )}
+                </td>
                 <td className="td-link">
                   {record.application_url ? (
                     <a href={record.application_url} target="_blank" rel="noopener noreferrer" className="apply-link">
@@ -74,7 +82,7 @@ export default function JobTable({ jobs, columns, onDelete, onStatusChange }) {
           })}
           {jobs.length === 0 && (
             <tr>
-              <td colSpan={showStatus ? 8 : 7} style={{ textAlign: "center", color: "#94a3b8", padding: "40px" }}>
+              <td colSpan={showStatus ? 9 : 8} style={{ textAlign: "center", color: "#94a3b8", padding: "40px" }}>
                 No jobs found
               </td>
             </tr>
