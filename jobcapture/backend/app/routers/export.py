@@ -34,6 +34,7 @@ def export_batch_jds(batch_id: str | None = None, status: str | None = None, db:
             "url": j.application_url or "",
             "company_url": j.company_url or "",
             "location": j.location or "",
+            "network": bool(j.network),
         }
         for j in jobs
     ]

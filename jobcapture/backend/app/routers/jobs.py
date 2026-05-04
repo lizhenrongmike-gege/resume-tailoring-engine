@@ -28,6 +28,7 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)):
         team=team,
         source_site=payload.source_site,
         status="active_batch",
+        network=payload.network,
     )
     db.add(job)
     db.commit()

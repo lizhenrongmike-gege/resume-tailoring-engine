@@ -6,7 +6,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadDetectedJob();
   await loadBatch();
 
-  document.getElementById("btnSave").addEventListener("click", saveJob);
+  document.getElementById("btnSave").addEventListener("click", () => saveJob(false));
+  document.getElementById("btnNetwork").addEventListener("click", () => saveJob(true));
   document.getElementById("btnFinish").addEventListener("click", finishBatch);
   document.getElementById("expandToggle").addEventListener("click", toggleExpand);
   document.getElementById("linkDashboard").addEventListener("click", () => {
@@ -42,6 +43,7 @@ async function loadDetectedJob() {
         document.getElementById("detectedTeam").style.display = "flex";
       }
       document.getElementById("btnSave").disabled = false;
+      document.getElementById("btnNetwork").disabled = false;
     }
   } catch (e) {
     // Not on a LinkedIn job page
@@ -103,17 +105,22 @@ function renderBatch(jobs) {
   });
 }
 
-async function saveJob() {
+async function saveJob(network) {
   if (!currentJobData) return;
-  const btn = document.getElementById("btnSave");
-  btn.disabled = true;
+  const saveBtn = document.getElementById("btnSave");
+  const networkBtn = document.getElementById("btnNetwork");
+  const btn = network ? networkBtn : saveBtn;
+  const originalLabel = network ? "Network" : "+ Save to Batch";
+
+  saveBtn.disabled = true;
+  networkBtn.disabled = true;
   btn.textContent = "Saving...";
 
   try {
     await fetch(`${API}/api/jobs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(currentJobData),
+      body: JSON.stringify({ ...currentJobData, network }),
     });
     btn.textContent = "Saved ✓";
     btn.classList.add("saved");
@@ -121,6 +128,10 @@ async function saveJob() {
   } catch (e) {
     btn.textContent = "Error — retry";
     btn.disabled = false;
+    if (!network) networkBtn.disabled = false;
+    else saveBtn.disabled = false;
+    // restore label so the user can see what failed
+    setTimeout(() => { btn.textContent = originalLabel; }, 2000);
   }
 }
 

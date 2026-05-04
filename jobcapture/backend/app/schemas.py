@@ -11,6 +11,7 @@ class JobCreate(BaseModel):
     location: str | None = None
     team: str | None = None
     source_site: str | None = None
+    network: bool = False
 
 class JobUpdate(BaseModel):
     status: str | None = None
@@ -29,6 +30,7 @@ class JobResponse(BaseModel):
     source_site: str | None
     status: str
     batch_id: uuid.UUID | None
+    network: bool
     created_at: datetime
     updated_at: datetime
 

@@ -10,6 +10,24 @@ def test_create_job(client):
     assert data["company"] == "OpenAI"
     assert data["status"] == "active_batch"
     assert data["id"] is not None
+    assert data["network"] is False
+
+def test_create_job_with_network_flag(client):
+    resp = client.post("/api/jobs", json={
+        "company": "Backblaze",
+        "title": "Startup Ecosystem Associate",
+        "network": True,
+    })
+    assert resp.status_code == 201
+    assert resp.json()["network"] is True
+
+    resp = client.post("/api/jobs", json={
+        "company": "Vaxcyte",
+        "title": "AI Implementation Consultant",
+        "network": False,
+    })
+    assert resp.status_code == 201
+    assert resp.json()["network"] is False
 
 def test_list_jobs_filtered(client):
     client.post("/api/jobs", json={"company": "A", "title": "Role A"})
