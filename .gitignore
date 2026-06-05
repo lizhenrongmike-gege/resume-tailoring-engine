@@ -26,6 +26,7 @@ Thumbs.db
 .claude/
 .superpowers/
 .impeccable.md
+.worktrees/
 
 # User runs and personal inputs (do not commit)
 inputs/
