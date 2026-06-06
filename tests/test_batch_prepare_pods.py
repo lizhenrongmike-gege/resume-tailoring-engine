@@ -65,7 +65,7 @@ def test_prepare_pods_creates_run_manifest_packets_and_prompts(tmp_path):
     assert packet["tailoring_guidance"]["packet_is_advisory"] is True
     assert packet["tailoring_guidance"]["worker_must_read_full_jd"] is True
     assert packet["output_contract"]["generator_script"] == "output/scripts/generate_alpha_ai_resume.js"
-    assert packet["output_contract"]["decision_log"].endswith("jobs/alpha_ai/decision_log.yaml")
+    assert packet["output_contract"]["decision_log"] == str(run_dir / "jobs" / "alpha_ai" / "decision_log.yaml")
 
     jd_text = (run_dir / "jobs" / "alpha_ai" / "jd.txt").read_text()
     assert "Build outbound automation" in jd_text
@@ -121,6 +121,26 @@ def test_prepare_pods_does_not_create_legacy_summaries_reports_or_grades(tmp_pat
     assert not (tmp_path / "output" / "summaries").exists()
     assert not (tmp_path / "output" / "reports").exists()
     assert not (tmp_path / "output" / "grades").exists()
+
+
+def test_prepare_pods_rejects_unsafe_batch_id_without_creating_escape_path(tmp_path):
+    xlsx_path = tmp_path / "batch.xlsx"
+    make_workbook(xlsx_path, [("Alpha AI", "Growth Engineer JD text.")])
+
+    try:
+        batch_prepare_pods.prepare_pods(
+            xlsx_path,
+            batch_id="../escape",
+            output_root=tmp_path / "runs",
+            pod_size=5,
+            project_root="/repo",
+        )
+    except ValueError as error:
+        assert "batch_id must contain only" in str(error)
+    else:
+        raise AssertionError("expected unsafe batch_id to raise ValueError")
+
+    assert not (tmp_path / "escape").exists()
 
 
 def test_cli_prints_compact_json_result(tmp_path):
