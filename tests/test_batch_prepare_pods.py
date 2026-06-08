@@ -105,6 +105,24 @@ def test_prepare_pods_preserves_duplicate_slug_suffixes(tmp_path):
     assert (run_dir / "jobs" / "alpha_ai_2" / "reasoning_packet.yaml").exists()
 
 
+def test_prepare_pods_uses_fallback_slug_directory_for_empty_normalized_company(tmp_path):
+    xlsx_path = tmp_path / "batch.xlsx"
+    make_workbook(xlsx_path, [("!!!", "Fallback slug JD text.")])
+
+    result = batch_prepare_pods.prepare_pods(
+        xlsx_path,
+        batch_id="fallback_slug",
+        output_root=tmp_path / "runs",
+        pod_size=5,
+        project_root="/repo",
+    )
+
+    run_dir = Path(result["run_dir"])
+    assert [job["slug"] for job in result["jobs"]] == ["company"]
+    assert (run_dir / "jobs" / "company" / "reasoning_packet.yaml").exists()
+    assert not (run_dir / "jobs" / "jd.txt").exists()
+
+
 def test_prepare_pods_does_not_create_legacy_summaries_reports_or_grades(tmp_path, monkeypatch):
     xlsx_path = tmp_path / "batch.xlsx"
     make_workbook(xlsx_path, [("Alpha AI", "Growth Engineer JD text.")])

@@ -21,7 +21,7 @@ def derive_slug(company_name):
     slug = company_name.lower().strip()
     slug = re.sub(r"[^a-z0-9]+", "_", slug)
     slug = slug.strip("_")
-    return slug
+    return slug or "company"
 
 
 def normalize_cell_text(value):

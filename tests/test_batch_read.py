@@ -49,6 +49,31 @@ def test_slug_collision():
     assert "testcorp_2" in slugs, f"Missing 'testcorp_2': {slugs}"
 
 
+def test_empty_normalized_slugs_use_safe_fallback_with_collision_suffixes():
+    """Company names that normalize empty should still get safe slugs."""
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.append(["company", "Job Description Text"])
+    worksheet.append(["!!!", "First fallback JD text."])
+    worksheet.append(["公司", "Second fallback JD text."])
+
+    with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as handle:
+        temp_path = handle.name
+
+    try:
+        workbook.save(temp_path)
+        result = run_script(temp_path)
+        assert result.returncode == 0, f"Script failed: {result.stderr}"
+
+        entries = json.loads(result.stdout)
+        slugs = [entry["slug"] for entry in entries]
+        assert slugs == ["company", "company_2"]
+        assert all(slug for slug in slugs)
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+
+
 def test_manifest_written():
     """Script should write manifest.json."""
     run_script(FIXTURE)
