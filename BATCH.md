@@ -19,6 +19,56 @@ The batch tool supports three input sources:
 
 All three files use the same format: Column A = Company Name, Column B = Job Description text. Extra columns (url, location) are ignored by the parser.
 
+## Batch v2: Pod-Based Context Architecture
+
+Batch v2 keeps the `SKILL.md` quality process intact while reducing repeated
+context. Instead of dispatching one worker per resume, v2 assigns 3-5
+independent resumes to one worker pod. The worker reads `SKILL.md` and
+`career_ledger.yaml` once, then processes each job description sequentially from
+the generated reasoning packets and raw JD files.
+
+Prepare a pod-based run with:
+
+```bash
+python3 scripts/batch_prepare_pods.py inputs/batch_jds.xlsx \
+  --pod-size 5 \
+  --project-root "$(pwd)"
+```
+
+The preparation command writes a run directory with these generated files:
+
+```text
+output/runs/{batch_id}/manifest.json
+output/runs/{batch_id}/jobs/{slug}/jd.txt
+output/runs/{batch_id}/jobs/{slug}/reasoning_packet.yaml
+output/runs/{batch_id}/pods/pod_01.md
+```
+
+Dispatch one subagent per `output/runs/{batch_id}/pods/pod_XX.md` file. Give the
+worker the pod file path and project root; do not paste full job descriptions
+unless the worker cannot access files. Each pod prompt contains the job packet
+paths and instructs the worker to read `SKILL.md` once, read
+`career_ledger.yaml` once, then tailor each job independently in sequence.
+
+The reasoning packet is advisory. The worker must still read the full JD,
+inspect `career_ledger.yaml`, choose experiences, write bullets, and enforce
+the `SKILL.md` reframing rules. Packet keyword guesses or gap notes are only
+briefing context; they are not final tailoring decisions.
+
+V2 artifact policy:
+
+- Create a standalone generator script for each resume.
+- Create the `.docx` output and `.pdf` output when conversion is available.
+- Create a compact decision log for each job:
+  `output/runs/{batch_id}/jobs/{slug}/decision_log.yaml`.
+- Do not default-create `output/summaries/{slug}.yaml`,
+  `output/reports/{slug}_skill_report.md`, `output/grades/{slug}_grade.yaml`,
+  or `output/scripts/_batch_resume_content_*.js` modules.
+
+## Legacy Batch v1 Flow
+
+The remaining steps describe the original one-worker-per-JD flow and still use legacy summaries.
+
 ## Prerequisites (run once before dispatching)
 
 1. **Python deps:** `pip install openpyxl pyyaml`
