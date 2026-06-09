@@ -21,25 +21,10 @@ except ImportError:
     from batch_read_excel import derive_slug, read_entries
 
 
-PACKET_VERSION = 1
+PACKET_VERSION = 2
 DEFAULT_POD_SIZE = 5
 DEFAULT_OUTPUT_ROOT = Path("output/runs")
 BATCH_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
-
-STOPWORDS = {
-    "about", "across", "after", "against", "also", "and", "are", "based",
-    "because", "build", "can", "companies", "company", "directly", "each",
-    "engineer", "experience", "fast", "for", "from", "have", "help", "into",
-    "job", "looking", "more", "our", "own", "product", "role", "strong",
-    "team", "that", "the", "their", "this", "through", "using", "with",
-    "work", "will", "you", "your",
-}
-
-ROLE_HINTS = (
-    "engineer", "associate", "analyst", "manager", "generalist", "operator",
-    "lead", "intern", "coordinator", "specialist", "strategist", "developer",
-    "consultant", "representative",
-)
 
 
 def make_batch_id(input_path, now=None):
@@ -60,62 +45,6 @@ def validate_batch_id(batch_id):
     return batch_id
 
 
-def guess_role_title(jd_text):
-    """Best-effort role title guess from the top of a JD."""
-    lines = [line.strip(" :-\t") for line in jd_text.splitlines() if line.strip()]
-    for line in lines[:12]:
-        if len(line) > 90:
-            continue
-        lowered = line.lower()
-        if lowered.startswith(("about ", "company ", "location ", "salary ", "compensation ")):
-            continue
-        if any(hint in lowered for hint in ROLE_HINTS):
-            return line
-    return "Tailored Resume"
-
-
-def extract_keywords(jd_text, limit=15):
-    """Extract lightweight keyword guesses without making tailoring decisions."""
-    words = re.findall(r"[A-Za-z][A-Za-z0-9+.#/-]{2,}", jd_text)
-    counts = {}
-    original = {}
-    for word in words:
-        key = word.lower().strip("-/")
-        if key in STOPWORDS or len(key) < 3:
-            continue
-        counts[key] = counts.get(key, 0) + 1
-        original.setdefault(key, word)
-
-    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
-    return [original[key] for key, _count in ranked[:limit]]
-
-
-def guess_hard_requirements(jd_text):
-    """Extract lines that look like must-have requirements."""
-    requirement_lines = []
-    for raw_line in jd_text.splitlines():
-        line = raw_line.strip(" -•\t")
-        if not line or len(line) > 180:
-            continue
-        lowered = line.lower()
-        if any(token in lowered for token in ("required", "must", "need", "requirements", "what we're looking for")):
-            requirement_lines.append(line)
-        elif re.search(r"\b\d\+?\s+years?\b", lowered):
-            requirement_lines.append(line)
-    return requirement_lines[:8]
-
-
-def guess_possible_gaps(keywords, ledger_text):
-    """Flag keyword guesses not found literally in the ledger text."""
-    if not ledger_text:
-        return []
-    lowered_ledger = ledger_text.lower()
-    gaps = []
-    for keyword in keywords:
-        if keyword.lower() not in lowered_ledger:
-            gaps.append(keyword)
-    return gaps[:8]
-
 
 def build_output_contract(run_dir, slug):
     """Return the expected artifact paths for one resume."""
@@ -127,11 +56,9 @@ def build_output_contract(run_dir, slug):
     }
 
 
-def build_reasoning_packet(entry, batch_id, run_dir, project_root, ledger_text):
-    """Build an advisory packet for one job."""
+def build_reasoning_packet(entry, batch_id, run_dir, project_root):
+    """Build a routing-only packet for one job."""
     slug = entry["slug"]
-    role_title = guess_role_title(entry["jd_text"])
-    keywords = extract_keywords(entry["jd_text"])
     jd_path = run_dir / "jobs" / slug / "jd.txt"
 
     return {
@@ -145,15 +72,11 @@ def build_reasoning_packet(entry, batch_id, run_dir, project_root, ledger_text):
             "skill_path": "SKILL.md",
             "career_ledger_path": "career_ledger.yaml",
         },
-        "job_digest": {
-            "probable_role_title": role_title,
-            "top_keywords": keywords,
-            "hard_requirements_guess": guess_hard_requirements(entry["jd_text"]),
-            "possible_gaps_guess": guess_possible_gaps(keywords, ledger_text),
-        },
-        "tailoring_guidance": {
-            "packet_is_advisory": True,
+        "packet_role": "routing_only",
+        "routing_guidance": {
+            "packet_contains_jd_advice": False,
             "worker_must_read_full_jd": True,
+            "worker_must_ignore_packet_for_tailoring_judgment": True,
             "worker_must_verify_against_ledger": True,
             "do_not_copy_strategy_across_jobs": True,
         },
@@ -172,8 +95,12 @@ def render_pod_prompt(pod_index, pod_jobs, project_root):
         "## Shared Context",
         f"- Working directory: `{project_root}`",
         f"- Read `{project_root}/SKILL.md` once before starting. Follow it as the quality backbone for every resume.",
+        "- Use the canonical header from `SKILL.md` exactly. Do not infer or rewrite the candidate name, location, phone, LinkedIn, or GitHub from file paths, PDFs, job locations, or prior generated resumes.",
         f"- Read `{project_root}/career_ledger.yaml` once as the source of truth. Re-open it when verifying evidence.",
-        "- Reasoning packets are advisory briefings. They do not replace JD reading or ledger verification.",
+        "- Routing packets are operational files, not JD advice. They only provide paths, source locations, and output contracts.",
+        "- Do not use packet contents as keyword, requirement, gap, or experience-selection guidance. Read the full JD yourself and apply `SKILL.md`.",
+        "- Complete one job end-to-end before opening the next job. Do not wait until the whole pod is analyzed before writing artifacts.",
+        "- Controller owns authoritative PDF conversion and density verification. Worker-side PDF checks are optional diagnostics, not final truth.",
         "",
         "## Jobs In This Pod",
     ]
@@ -188,15 +115,18 @@ def render_pod_prompt(pod_index, pod_jobs, project_root):
         "3. Apply `SKILL.md` Phases 1-3 independently for this JD.",
         "4. Use `career_ledger.yaml` to verify every selected achievement and every reframe.",
         "5. Create a standalone `output/scripts/generate_{slug}_resume.js` file. Do not create `output/scripts/_batch_resume_content_*.js`.",
-        "6. Generate the DOCX. Generate and verify the PDF if conversion tools are available.",
-        "7. If the rendered PDF is too short, mark the job `NEEDS_EXPANSION`; do not claim success.",
-        "8. Write the compact decision log at the packet's `output_contract.decision_log` path.",
+        "6. Run the generator and write the DOCX at the packet's `output_contract.docx` path.",
+        "7. Write the compact decision log at the packet's `output_contract.decision_log` path before starting the next job.",
+        "8. Do not block the pod on PDF conversion. If PDF tools work, you may generate a diagnostic PDF, but the controller will convert and density-check authoritatively.",
+        "9. If you run a diagnostic check with `python3 scripts/check_resume_density.py {pdf_path} --script {generator_script} --pretty` and it fails with `single_line_bullets_dominant`, expand existing high-relevance bullets first; do not add more bullets first.",
+        "10. After the decision log is written, immediately move to the next assigned job.",
         "",
         "## Reset context between jobs",
         "- Re-read the current JD title and top requirements.",
         "- Re-score selected experiences for the current JD only.",
         "- Do not reuse a previous job's lead experience, project choice, or summary unless this JD independently supports it.",
         "- Keep unsupported keywords in `keywords_missing`; never fabricate experience.",
+        "- Treat mostly single-line bullets as a writing-density failure, not as proof that more bullet count is needed.",
         "",
         "## Do Not Create By Default",
         "- `output/summaries/{slug}.yaml`",
@@ -206,7 +136,7 @@ def render_pod_prompt(pod_index, pod_jobs, project_root):
         "",
         "## Final Response Protocol",
         "Return one line per job only:",
-        "`{company} | {slug} | {status} | fit={score} | docx={path} | pdf={path_or_not_generated} | gaps={comma-separated gaps}`",
+        "`{company} | {slug} | {status} | fit={score} | script={path} | docx={path} | pdf=controller_pending | gaps={comma-separated gaps}`",
         "",
     ])
     return "\n".join(lines)
@@ -216,14 +146,6 @@ def chunk_entries(entries, pod_size):
     """Yield fixed-size entry chunks."""
     for index in range(0, len(entries), pod_size):
         yield entries[index:index + pod_size]
-
-
-def load_ledger_text(project_root):
-    """Load ledger text for advisory keyword gap guesses."""
-    ledger_path = Path(project_root) / "career_ledger.yaml"
-    if not ledger_path.exists():
-        return ""
-    return ledger_path.read_text(encoding="utf-8")
 
 
 def prepare_pods(xlsx_path, batch_id=None, output_root=DEFAULT_OUTPUT_ROOT, pod_size=DEFAULT_POD_SIZE, project_root=None):
@@ -241,8 +163,6 @@ def prepare_pods(xlsx_path, batch_id=None, output_root=DEFAULT_OUTPUT_ROOT, pod_
     pods_dir.mkdir(parents=True, exist_ok=True)
 
     entries = read_entries(str(xlsx_path))
-    ledger_text = load_ledger_text(project_root)
-
     job_records = []
     for entry in entries:
         slug = entry["slug"]
@@ -252,7 +172,7 @@ def prepare_pods(xlsx_path, batch_id=None, output_root=DEFAULT_OUTPUT_ROOT, pod_
         jd_path = job_dir / "jd.txt"
         jd_path.write_text(entry["jd_text"], encoding="utf-8")
 
-        packet = build_reasoning_packet(entry, batch_id, run_dir, project_root, ledger_text)
+        packet = build_reasoning_packet(entry, batch_id, run_dir, project_root)
         packet_path = job_dir / "reasoning_packet.yaml"
         packet_path.write_text(
             yaml.safe_dump(packet, sort_keys=False, allow_unicode=True),
@@ -266,7 +186,6 @@ def prepare_pods(xlsx_path, batch_id=None, output_root=DEFAULT_OUTPUT_ROOT, pod_
             "jd_path": relative_posix(jd_path),
             "packet_path": relative_posix(packet_path),
             "decision_log": packet["output_contract"]["decision_log"],
-            "probable_role_title": packet["job_digest"]["probable_role_title"],
         })
 
     pod_records = []

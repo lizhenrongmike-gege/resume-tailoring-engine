@@ -58,12 +58,18 @@ def test_prepare_pods_creates_run_manifest_packets_and_prompts(tmp_path):
 
     packet_path = run_dir / "jobs" / "alpha_ai" / "reasoning_packet.yaml"
     packet = yaml.safe_load(packet_path.read_text())
-    assert packet["version"] == 1
+    assert packet["version"] == 2
     assert packet["company"] == "Alpha AI"
     assert packet["jd_path"].endswith("jobs/alpha_ai/jd.txt")
     assert packet["candidate_sources"]["skill_path"] == "SKILL.md"
-    assert packet["tailoring_guidance"]["packet_is_advisory"] is True
-    assert packet["tailoring_guidance"]["worker_must_read_full_jd"] is True
+    assert packet["packet_role"] == "routing_only"
+    assert "job_digest" not in packet
+    assert "top_keywords" not in packet
+    assert "hard_requirements_guess" not in packet
+    assert "possible_gaps_guess" not in packet
+    assert packet["routing_guidance"]["packet_contains_jd_advice"] is False
+    assert packet["routing_guidance"]["worker_must_read_full_jd"] is True
+    assert packet["routing_guidance"]["worker_must_ignore_packet_for_tailoring_judgment"] is True
     assert packet["output_contract"]["generator_script"] == "output/scripts/generate_alpha_ai_resume.js"
     assert packet["output_contract"]["decision_log"] == str(run_dir / "jobs" / "alpha_ai" / "decision_log.yaml")
 
@@ -74,8 +80,17 @@ def test_prepare_pods_creates_run_manifest_packets_and_prompts(tmp_path):
     assert "Read `/repo/SKILL.md` once" in pod_1
     assert "jobs/alpha_ai/reasoning_packet.yaml" in pod_1
     assert "jobs/beta_ops/reasoning_packet.yaml" in pod_1
+    assert "Routing packets are operational files, not JD advice" in pod_1
+    assert "Do not use packet contents as keyword, requirement, gap, or experience-selection guidance" in pod_1
+    assert "Read the full JD yourself" in pod_1
     assert "Do not create `output/scripts/_batch_resume_content" in pod_1
     assert "Reset context between jobs" in pod_1
+    assert "scripts/check_resume_density.py" in pod_1
+    assert "single-line bullets" in pod_1
+    assert "Use the canonical header from `SKILL.md` exactly" in pod_1
+    assert "Complete one job end-to-end before opening the next job" in pod_1
+    assert "Controller owns authoritative PDF conversion and density verification" in pod_1
+    assert "Do not wait until the whole pod is analyzed before writing artifacts" in pod_1
 
     pod_2 = (run_dir / "pods" / "pod_02.md").read_text()
     assert "jobs/gamma_risk/reasoning_packet.yaml" in pod_2

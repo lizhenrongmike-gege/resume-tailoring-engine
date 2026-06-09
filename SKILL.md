@@ -140,7 +140,7 @@ Check this table BEFORE starting and AFTER Steps 2.2, 2.4, and 2.5. If any step'
 | Lead role bullets | 4 | 4 | 5 |
 | Supporting role bullets | **2** | 2 | 3 |
 | Supporting project bullets | **2** | **3** | 3 |
-| Words per bullet | 15 | mixed | 36 |
+| Words per bullet | 18 | **22-32** | 36 |
 
 **BIAS TOWARD THE UPPER END of each range.** Underfilling is harder to fix after Phase 3 generation; overflow is easy to trim. When in doubt, include more content.
 
@@ -148,7 +148,7 @@ Check this table BEFORE starting and AFTER Steps 2.2, 2.4, and 2.5. If any step'
 
 **Supporting projects get 3 bullets by default.** Drop to 2 only if page space is tight or the project lacks a third distinct achievement.
 
-**Page-fill rule:** Bullet count is a rough heuristic; **total character count is the real predictor** because long bullets wrap to multiple lines. Use `estimatePageFill(content)` to verify before generating. Phase 3 can trim 1-2 bullets if the page overflows; adding bullets after export requires restarting Phase 2. **Always overshoot.**
+**Page-fill rule:** Bullet count is a rough heuristic; **rendered density is the real target**. A resume with 20 one-line bullets can still look empty. Use `estimatePageFill(content)` only as a preflight signal before generating, then use `scripts/check_resume_density.py` after PDF generation as the deterministic gate. Phase 3 can trim 1-2 bullets if the page overflows; adding bullets after export requires restarting Phase 2. **Always overshoot with fuller evidence, not filler.**
 
 > **VOLUME FLOOR:** If at any point total items < 4 OR total bullets < 14, promote HOLD items or add bullets before continuing. A full page is always better than a half-empty page. Formal enforcement is in Step 2.5.
 
@@ -217,7 +217,7 @@ For each selected item, note how its vocabulary shifts to echo JD language. Chec
 
 #### Page Fill Check (BEFORE writing bullets)
 
-**Quick check:** 17-18 bullets with STANDARD-length dominant = well-filled. 14-16 = likely underfilled (promote from HOLD or expand lead to 5). 19+ = likely overflow.
+**Quick check:** 17-18 bullets with STANDARD-length dominant = well-filled. 14-16 = likely underfilled (promote from HOLD or expand lead to 5). 19+ can still be underfilled if the bullets are mostly one-line. Do not treat bullet count as the fix when the real issue is short bullet writing.
 
 **Precise check:** Build a preliminary `content` object with placeholder bullets at target word counts and run `estimatePageFill(content)`:
 - **fillPercent 80-100%** = OK.
@@ -226,6 +226,12 @@ For each selected item, note how its vocabulary shifts to echo JD language. Chec
 - **95-105%** = near boundary (~3-5% margin of error); proceed but verify with PDF.
 
 If underfilled, add content BEFORE writing. It's much easier to cut than to add later.
+
+**Density preflight before export:** After writing bullets, count word lengths:
+- Average bullet length should be **at least 21 words**.
+- No more than **40%** of bullets should be under **18 words**.
+- Most bullets should land in the **22-32 word** range, with only a few short scan anchors.
+- If the page has many short bullets, rewrite existing high-relevance bullets with method, technical context, and distinct outcome before adding more bullets.
 
 **Output:**
 ```text
@@ -415,12 +421,24 @@ If not installed: `npm install docx`.
 
 Populate a `content` object with the tailored data from Phase 2. This is the ONLY thing the agent writes — formatting is locked in `scripts/resume_template.js`.
 
+**Canonical header - do not tailor or infer.** Always use this exact identity block in every generated resume:
+
+```javascript
+name: "Zhenrong Li",
+contact: [
+  "San Mateo, CA | lizhenrongmike@gmail.com | 857-961-9115",
+  "linkedin.com/in/mike-li-boston-college | github.com/lizhenrongmike-gege",
+],
+```
+
+Do not replace `Zhenrong Li` with `Lizhenrong Li`, do not change the location to the JD location, and do not collapse the contact array into one line.
+
 ```javascript
 const content = {
-  name: "Candidate Name",
+  name: "Zhenrong Li",
   contact: [
-    "City, State | email@example.com | 555-123-4567",
-    "linkedin.com/in/handle | github.com/handle",
+    "San Mateo, CA | lizhenrongmike@gmail.com | 857-961-9115",
+    "linkedin.com/in/mike-li-boston-college | github.com/lizhenrongmike-gege",
   ],
   summary: "Professional summary text (max 45 words)...",
   skills: "Skill1, Skill2, Skill3, ...",
@@ -478,13 +496,28 @@ pdfinfo ./output_resume.pdf | grep Pages
 
 **Two-stage PDF verification:**
 
-**Stage 1 — Density gate:**
+**Stage 1 — Human-viewer density gate:**
 
 ```bash
-pdftotext ./output_resume.pdf - | grep -c .
+python3 scripts/check_resume_density.py ./output_resume.pdf \
+  --script ./output/scripts/generate_{slug}_resume.js \
+  --pretty
 ```
 
-If the line count is below 66, the resume fails Stage 1. Return to Step 2.2 and add content (promote HOLD items, expand lead role, add project bullets). Re-run `estimatePageFill` → regenerate → re-render. Repeat until line count ≥ 66 or no truthful expansion remains.
+The density report must show:
+- `pages == 1`
+- `page_metrics.visual_rows >= 54` (56 is stronger when truthful content exists)
+- `page_metrics.bottom_whitespace_inches <= 1.25`
+- `bullet_density.average_words >= 21`
+- `bullet_density.short_bullet_ratio <= 0.40`
+
+If `status` is `FAIL`, read `primary_issue` and act on it:
+- `single_line_bullets_dominant`: the page is sparse because bullets are too short. Expand existing high-relevance bullets first with method, technical context, and distinct outcome. **Do not treat bullet count as the fix** and do not add more bullets first.
+- `insufficient_selected_content`: there are not enough selected roles/projects or bullets. Promote the strongest HOLD/MAYBE item or add a truthful JD-relevant achievement.
+- `rendered_underfill`: inspect the rendered PDF, then expand the highest-relevance content and rerun the script.
+- `page_count_not_one`: trim or merge lowest-relevance content, then rerun conversion and density.
+
+Use `remaining_capacity.extra_whitespace_inches` and `remaining_capacity.approx_rows_to_add` to estimate what is left in the resume. Repeat write → regenerate → convert → density-check until `status == PASS` or no truthful expansion remains.
 
 **Stage 2 — Page gate (only entered after Stage 1 passes):**
 
@@ -505,8 +538,8 @@ Repeat Stage 2 until pages == 1 or no safe trim remains.
 
 **Rules:**
 - Stage 1 must be satisfied before Stage 2 begins.
-- Once Stage 2 begins, page count is the only active gate.
-- Do NOT re-trigger the 66-line requirement after trimming starts.
+- Once Stage 2 begins, page count is the active gate, but do not reintroduce mostly one-line bullets while trimming.
+- Do NOT use `pdftotext | grep -c .` as the density authority; it is only a rough debugging signal and does not measure human-visible rows or bottom whitespace.
 
 ### Step 5: Deliver to User
 
