@@ -1,5 +1,6 @@
 """Contract tests for the application answer bank."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -68,20 +69,13 @@ def _load_yaml(filename):
     return yaml.safe_load((BANK_ROOT / filename).read_text(encoding="utf-8"))
 
 
-def _normalize_records(data, collection_key):
-    collection = data.get(collection_key, data)
-    if isinstance(collection, list):
-        return collection
-    if isinstance(collection, dict):
-        records = []
-        for record_id, value in collection.items():
-            if not isinstance(value, dict):
-                continue
-            record = dict(value)
-            record.setdefault("id", record_id)
-            records.append(record)
-        return records
-    return []
+def _mapping_list(data, collection_key):
+    collection = data[collection_key]
+    assert isinstance(collection, list), f"{collection_key} must be a list"
+    assert all(
+        isinstance(record, dict) for record in collection
+    ), f"every {collection_key} entry must be a mapping"
+    return collection
 
 
 def _collect_achievement_ids(node, inside_achievements=False):
@@ -105,28 +99,16 @@ def _collect_achievement_ids(node, inside_achievements=False):
     return achievement_ids
 
 
-def _find_records_with_fields(node, required_fields):
-    records = []
-    if isinstance(node, dict):
-        if required_fields.issubset(node):
-            records.append(node)
-        for value in node.values():
-            records.extend(_find_records_with_fields(value, required_fields))
-    elif isinstance(node, list):
-        for value in node:
-            records.extend(_find_records_with_fields(value, required_fields))
-    return records
-
-
 @pytest.mark.parametrize("filename", YAML_FILES)
 def test_yaml_files_parse_to_mappings(filename):
     assert isinstance(_load_yaml(filename), dict)
 
 
 def test_narrative_bank_has_exact_approved_briefs_and_exclusions():
-    briefs = _normalize_records(_load_yaml("narrative_bank.yaml"), "briefs")
+    briefs = _mapping_list(_load_yaml("narrative_bank.yaml"), "briefs")
 
     assert len(briefs) == len(BRIEF_IDS)
+    assert all(isinstance(brief.get("id"), str) for brief in briefs)
     assert {brief["id"] for brief in briefs} == BRIEF_IDS
     serialized_briefs = yaml.safe_dump(briefs).casefold()
     assert "nuonc" not in serialized_briefs
@@ -134,7 +116,7 @@ def test_narrative_bank_has_exact_approved_briefs_and_exclusions():
 
 
 def test_narrative_briefs_satisfy_schema_and_ledger_contract():
-    briefs = _normalize_records(_load_yaml("narrative_bank.yaml"), "briefs")
+    briefs = _mapping_list(_load_yaml("narrative_bank.yaml"), "briefs")
     ledger = yaml.safe_load(
         (REPO_ROOT / "career_ledger.yaml").read_text(encoding="utf-8")
     )
@@ -161,38 +143,30 @@ def test_narrative_briefs_satisfy_schema_and_ledger_contract():
 
 
 def test_question_archetypes_have_exact_approved_ids():
-    archetypes = _normalize_records(
-        _load_yaml("question_archetypes.yaml"), "archetypes"
-    )
+    archetypes = _mapping_list(_load_yaml("question_archetypes.yaml"), "archetypes")
     assert len(archetypes) == len(ARCHETYPE_IDS)
+    assert all(isinstance(archetype.get("id"), str) for archetype in archetypes)
     assert {archetype["id"] for archetype in archetypes} == ARCHETYPE_IDS
 
 
 def test_rubric_axes_are_exact_and_weights_remain_todo():
     rubric = _load_yaml("rubric.yaml")
-    axes = rubric.get("axes", rubric)
+    axes = _mapping_list(rubric, "axes")
+    axis_ids = [axis.get("id", axis.get("axis")) for axis in axes]
 
-    if isinstance(axes, list):
-        normalized_axes = {
-            axis.get("id", axis.get("axis")): axis for axis in axes
-        }
-    else:
-        normalized_axes = axes
-
-    assert len(normalized_axes) == len(RUBRIC_AXES)
-    assert set(normalized_axes) == RUBRIC_AXES
-    assert all(axis["weight"] == "TODO" for axis in normalized_axes.values())
+    assert len(axes) == len(RUBRIC_AXES)
+    assert len(axis_ids) == len(set(axis_ids))
+    assert set(axis_ids) == RUBRIC_AXES
+    assert all(axis["weight"] == "TODO" for axis in axes)
 
 
 def test_behavioral_bank_contains_six_unfilled_star_entries():
     behavioral = _load_yaml("behavioral_bank.yaml")
-    entries = _find_records_with_fields(
-        behavioral,
-        STAR_FIELDS | {"source_brief"},
-    )
+    entries = _mapping_list(behavioral, "entries")
 
     assert len(entries) == 6
     for entry in entries:
+        assert STAR_FIELDS | {"source_brief"} <= entry.keys()
         assert all(entry[field] == "TODO" for field in STAR_FIELDS)
         assert entry["source_brief"] == "TODO"
 
@@ -219,9 +193,34 @@ def test_company_specific_motivation_blocks_remain_empty():
 def test_readme_records_reconciliation_and_human_review_rules():
     readme = (BANK_ROOT / "README.md").read_text(encoding="utf-8").casefold()
 
-    assert "nuonc" in readme
-    assert "networking_pipeline" in readme
-    assert "never auto-ship" in readme
-    assert "human" in readme and "review" in readme
-    assert "project briefs" in readme
-    assert "star answers" in readme
+    assert re.search(
+        r"nuonc.{0,250}(?:technical agent work.{0,80}"
+        r"(?:unconfirmed|not confirmed)|discrepancy).{0,250}no brief",
+        readme,
+        re.DOTALL,
+    )
+    assert re.search(
+        r"networking_pipeline.{0,250}current.{0,100}architecture.{0,150}"
+        r"(?:mismatch|todo|reconcil)",
+        readme,
+        re.DOTALL,
+    )
+    assert re.search(
+        r"(?:require|requires|required|must undergo).{0,80}"
+        r"human.{0,40}(?:factual )?review.{0,80}(?:before|prior to).{0,30}"
+        r"(?:submission|submitting)",
+        readme,
+        re.DOTALL,
+    )
+    assert re.search(
+        r"(?:answers?|submissions?).{0,80}(?:must|can|should).{0,20}"
+        r"(?:never|not).{0,20}auto[- ]ship",
+        readme,
+        re.DOTALL,
+    )
+    assert re.search(
+        r"project briefs.{0,150}(?:double as|can be reused as|can supply"
+        r".{0,80}for).{0,100}star (?:scripts|answers)",
+        readme,
+        re.DOTALL,
+    )
