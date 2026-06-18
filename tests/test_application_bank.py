@@ -228,23 +228,44 @@ def test_readme_records_reconciliation_and_human_review_rules():
         (r"\barchitecture\b",),
         (r"\breconcil\w*\b", r"\btodo\b", r"\bmismatch\b"),
     )
-    assert has_semantic_unit(
-        (r"\bhuman\b",),
-        (r"\breview\w*\b",),
-        (r"\brequir\w*\b", r"\bmust\b"),
-        (r"\bsubmission\b", r"\bsubmitting\b"),
-        (r"\bbefore\b", r"\bprior to\b", r"\bpre-submission\b"),
+    assert any(
+        re.search(pattern, unit, re.DOTALL)
+        for unit in semantic_units
+        for pattern in (
+            r"\bhuman (?:factual )?review (?:is|remains) "
+            r"(?:required|mandatory)\b.*\b(?:before|prior to) "
+            r"(?:submission|submitting)\b",
+            r"\b(?:must|shall) (?:undergo|receive) human "
+            r"(?:factual )?review\b.*\b(?:before|prior to) "
+            r"(?:submission|submitting)\b",
+            r"\b(?:before|prior to) (?:submission|submitting)\b.*"
+            r"\bhuman (?:factual )?review (?:is|remains) "
+            r"(?:required|mandatory)\b",
+            r"\b(?:before|prior to) (?:submission|submitting)\b.*"
+            r"\b(?:must|shall) (?:undergo|receive) human "
+            r"(?:factual )?review\b",
+        )
     )
-    assert has_semantic_unit(
-        (r"\bauto[- ]ship\w*\b",),
-        (r"\bnever\b", r"\bnot\b", r"\bcannot\b", r"\bprohibit\w*\b"),
+    assert any(
+        re.search(pattern, unit, re.DOTALL)
+        for unit in semantic_units
+        for pattern in (
+            r"\bnever auto[- ]ship\b",
+            r"\bmust not auto[- ]ship\b",
+            r"\bcannot auto[- ]ship\b",
+            r"\bauto[- ]shipping (?:is|remains) "
+            r"(?:prohibited|disabled)\b",
+        )
     )
-    assert has_semantic_unit(
-        (r"\bproject briefs\b",),
-        (r"\bstar\b",),
-        (
-            r"\breus\w*\b",
-            r"\bdouble\w*\b",
-            r"\bsuppl\w*\b",
-        ),
+    assert any(
+        re.search(pattern, unit, re.DOTALL)
+        for unit in semantic_units
+        for pattern in (
+            r"\bproject briefs double as star\b",
+            r"\bproject briefs (?:can|may) be reused "
+            r"(?:as|for) star\b",
+            r"\bproject briefs (?:supply|provide)\b.*\bstar\b",
+            r"\b(?:for|as) star\b.*\bproject briefs "
+            r"(?:can|may) be reused\b",
+        )
     )
