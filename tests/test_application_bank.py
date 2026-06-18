@@ -62,6 +62,14 @@ RUBRIC_AXES = {
     "compression",
     "fit",
 }
+BEHAVIORAL_IDS = {
+    "ambiguity_shifting_priorities",
+    "hard_tradeoff",
+    "failure_or_mistake",
+    "conflict_or_pushback",
+    "ownership_without_authority",
+    "learning_under_pressure",
+}
 STAR_FIELDS = {"situation", "task", "action", "result"}
 
 
@@ -78,24 +86,26 @@ def _mapping_list(data, collection_key):
     return collection
 
 
-def _collect_achievement_ids(node, inside_achievements=False):
+def _collect_achievement_ids(node):
     achievement_ids = set()
     if isinstance(node, dict):
-        if inside_achievements and isinstance(node.get("id"), str):
-            achievement_ids.add(node["id"])
         for key, value in node.items():
-            achievement_ids.update(
-                _collect_achievement_ids(
-                    value,
-                    inside_achievements=inside_achievements
-                    or key == "achievements",
-                )
-            )
+            if key == "achievements":
+                if isinstance(value, dict):
+                    entries = value.values()
+                elif isinstance(value, list):
+                    entries = value
+                else:
+                    entries = ()
+                for entry in entries:
+                    if isinstance(entry, dict) and isinstance(entry.get("id"), str):
+                        achievement_ids.add(entry["id"])
+                    achievement_ids.update(_collect_achievement_ids(entry))
+            else:
+                achievement_ids.update(_collect_achievement_ids(value))
     elif isinstance(node, list):
         for value in node:
-            achievement_ids.update(
-                _collect_achievement_ids(value, inside_achievements)
-            )
+            achievement_ids.update(_collect_achievement_ids(value))
     return achievement_ids
 
 
@@ -122,24 +132,57 @@ def test_narrative_briefs_satisfy_schema_and_ledger_contract():
     )
     achievement_ids = _collect_achievement_ids(ledger)
 
-    for brief in briefs:
+    for brief_index, brief in enumerate(briefs):
+        brief_context = f"brief[{brief_index}] {brief.get('id')!r}"
         missing_keys = REQUIRED_BRIEF_KEYS - brief.keys()
-        assert not missing_keys, f"{brief.get('id')}: missing {sorted(missing_keys)}"
+        assert not missing_keys, f"{brief_context}: missing {sorted(missing_keys)}"
 
         for key in LIST_BRIEF_KEYS:
-            assert isinstance(brief[key], list), f"{brief['id']}.{key} must be a list"
-            assert brief[key], f"{brief['id']}.{key} must not be empty"
+            assert isinstance(
+                brief[key], list
+            ), f"{brief_context}.{key} must be a list"
+            assert brief[key], f"{brief_context}.{key} must not be empty"
 
-        for decision in brief["architecture_decisions"]:
-            assert {"choice", "reason", "tradeoff_accepted"}.issubset(decision)
+        for decision_index, decision in enumerate(brief["architecture_decisions"]):
+            decision_context = (
+                f"{brief_context}.architecture_decisions[{decision_index}]"
+            )
+            assert isinstance(
+                decision, dict
+            ), f"{decision_context} must be a mapping"
+            missing_decision_keys = {
+                "choice",
+                "reason",
+                "tradeoff_accepted",
+            } - decision.keys()
+            assert not missing_decision_keys, (
+                f"{decision_context}: missing {sorted(missing_decision_keys)}"
+            )
 
-        for failure_mode in brief["scale_failure_modes"]:
-            assert {"bottleneck", "why", "what_id_change"}.issubset(failure_mode)
-            assert failure_mode.get("_status") == "draft_needs_confirmation"
+        for failure_index, failure_mode in enumerate(brief["scale_failure_modes"]):
+            failure_context = (
+                f"{brief_context}.scale_failure_modes[{failure_index}]"
+            )
+            assert isinstance(
+                failure_mode, dict
+            ), f"{failure_context} must be a mapping"
+            missing_failure_keys = {
+                "bottleneck",
+                "why",
+                "what_id_change",
+            } - failure_mode.keys()
+            assert not missing_failure_keys, (
+                f"{failure_context}: missing {sorted(missing_failure_keys)}"
+            )
+            assert failure_mode.get("_status") == "draft_needs_confirmation", (
+                f"{failure_context}._status must be draft_needs_confirmation"
+            )
 
-        assert len(brief["one_liner"].split()) <= 25
+        assert len(brief["one_liner"].split()) <= 25, (
+            f"{brief_context}.one_liner exceeds 25 words"
+        )
         unknown_refs = set(brief["ledger_refs"]) - achievement_ids
-        assert not unknown_refs, f"{brief['id']}: unknown ledger refs {unknown_refs}"
+        assert not unknown_refs, f"{brief_context}: unknown ledger refs {unknown_refs}"
 
 
 def test_question_archetypes_have_exact_approved_ids():
@@ -163,12 +206,28 @@ def test_rubric_axes_are_exact_and_weights_remain_todo():
 def test_behavioral_bank_contains_six_unfilled_star_entries():
     behavioral = _load_yaml("behavioral_bank.yaml")
     entries = _mapping_list(behavioral, "entries")
+    entry_ids = [entry.get("id") for entry in entries]
 
-    assert len(entries) == 6
-    for entry in entries:
-        assert STAR_FIELDS | {"source_brief"} <= entry.keys()
-        assert all(entry[field] == "TODO" for field in STAR_FIELDS)
-        assert entry["source_brief"] == "TODO"
+    assert len(entries) == len(BEHAVIORAL_IDS), (
+        f"expected {len(BEHAVIORAL_IDS)} behavioral entries, got {len(entries)}"
+    )
+    assert all(
+        isinstance(entry_id, str) for entry_id in entry_ids
+    ), "every behavioral entry must have a string id"
+    assert len(entry_ids) == len(set(entry_ids)), "behavioral entry IDs must be unique"
+    assert set(entry_ids) == BEHAVIORAL_IDS, (
+        f"behavioral IDs mismatch: got {sorted(entry_ids)}"
+    )
+
+    for entry_index, entry in enumerate(entries):
+        entry_context = f"entries[{entry_index}] {entry['id']!r}"
+        missing_keys = (STAR_FIELDS | {"source_brief"}) - entry.keys()
+        assert not missing_keys, f"{entry_context}: missing {sorted(missing_keys)}"
+        for field in STAR_FIELDS:
+            assert entry[field] == "TODO", f"{entry_context}.{field} must be TODO"
+        assert entry["source_brief"] == "TODO", (
+            f"{entry_context}.source_brief must be TODO"
+        )
 
 
 def test_workflow_review_anecdote_remains_human_owned():
@@ -207,7 +266,10 @@ def test_readme_records_reconciliation_and_human_review_rules():
     def has_semantic_unit(*concepts):
         return any(
             all(
-                any(re.search(pattern, unit) for pattern in alternatives)
+                any(
+                    re.search(pattern, unit, re.DOTALL)
+                    for pattern in alternatives
+                )
                 for alternatives in concepts
             )
             for unit in semantic_units
