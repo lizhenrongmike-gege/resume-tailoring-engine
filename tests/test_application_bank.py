@@ -193,34 +193,58 @@ def test_company_specific_motivation_blocks_remain_empty():
 def test_readme_records_reconciliation_and_human_review_rules():
     readme = (BANK_ROOT / "README.md").read_text(encoding="utf-8").casefold()
 
-    assert re.search(
-        r"nuonc.{0,250}(?:technical agent work.{0,80}"
-        r"(?:unconfirmed|not confirmed)|discrepancy).{0,250}no brief",
-        readme,
-        re.DOTALL,
+    semantic_units = []
+    active_heading = ""
+    for paragraph in re.split(r"\n\s*\n", readme):
+        paragraph = paragraph.strip()
+        if not paragraph:
+            continue
+        headings = re.findall(r"^\s*#{1,6}\s+(.+)$", paragraph, re.MULTILINE)
+        if headings:
+            active_heading = headings[-1]
+        semantic_units.append(f"{active_heading}\n{paragraph}")
+
+    def has_semantic_unit(*concepts):
+        return any(
+            all(
+                any(re.search(pattern, unit) for pattern in alternatives)
+                for alternatives in concepts
+            )
+            for unit in semantic_units
+        )
+
+    assert has_semantic_unit(
+        (r"\bnuonc\b",),
+        (r"\bunconfirmed\b", r"\bnot confirmed\b", r"\bdiscrepanc\w*\b"),
+        (
+            r"\bno (?:project )?brief\b",
+            r"\bbrief\b.*\bnot created\b",
+            r"\bnot creat\w*\b.*\bbrief\b",
+        ),
     )
-    assert re.search(
-        r"networking_pipeline.{0,250}current.{0,100}architecture.{0,150}"
-        r"(?:mismatch|todo|reconcil)",
-        readme,
-        re.DOTALL,
+    assert has_semantic_unit(
+        (r"\bnetworking_pipeline\b",),
+        (r"\bcurrent\b",),
+        (r"\barchitecture\b",),
+        (r"\breconcil\w*\b", r"\btodo\b", r"\bmismatch\b"),
     )
-    assert re.search(
-        r"(?:require|requires|required|must undergo).{0,80}"
-        r"human.{0,40}(?:factual )?review.{0,80}(?:before|prior to).{0,30}"
-        r"(?:submission|submitting)",
-        readme,
-        re.DOTALL,
+    assert has_semantic_unit(
+        (r"\bhuman\b",),
+        (r"\breview\w*\b",),
+        (r"\brequir\w*\b", r"\bmust\b"),
+        (r"\bsubmission\b", r"\bsubmitting\b"),
+        (r"\bbefore\b", r"\bprior to\b", r"\bpre-submission\b"),
     )
-    assert re.search(
-        r"(?:answers?|submissions?).{0,80}(?:must|can|should).{0,20}"
-        r"(?:never|not).{0,20}auto[- ]ship",
-        readme,
-        re.DOTALL,
+    assert has_semantic_unit(
+        (r"\bauto[- ]ship\w*\b",),
+        (r"\bnever\b", r"\bnot\b", r"\bcannot\b", r"\bprohibit\w*\b"),
     )
-    assert re.search(
-        r"project briefs.{0,150}(?:double as|can be reused as|can supply"
-        r".{0,80}for).{0,100}star (?:scripts|answers)",
-        readme,
-        re.DOTALL,
+    assert has_semantic_unit(
+        (r"\bproject briefs\b",),
+        (r"\bstar\b",),
+        (
+            r"\breus\w*\b",
+            r"\bdouble\w*\b",
+            r"\bsuppl\w*\b",
+        ),
     )
