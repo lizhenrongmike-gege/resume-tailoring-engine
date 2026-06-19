@@ -115,7 +115,10 @@ def test_yaml_files_parse_to_mappings(filename):
 
 
 def test_narrative_bank_has_exact_approved_briefs_and_exclusions():
-    briefs = _mapping_list(_load_yaml("narrative_bank.yaml"), "briefs")
+    briefs = _mapping_list(
+        _load_yaml("narrative_bank.yaml"),
+        "project_briefs",
+    )
 
     assert len(briefs) == len(BRIEF_IDS)
     assert all(isinstance(brief.get("id"), str) for brief in briefs)
@@ -126,7 +129,10 @@ def test_narrative_bank_has_exact_approved_briefs_and_exclusions():
 
 
 def test_narrative_briefs_satisfy_schema_and_ledger_contract():
-    briefs = _mapping_list(_load_yaml("narrative_bank.yaml"), "briefs")
+    briefs = _mapping_list(
+        _load_yaml("narrative_bank.yaml"),
+        "project_briefs",
+    )
     ledger = yaml.safe_load(
         (REPO_ROOT / "career_ledger.yaml").read_text(encoding="utf-8")
     )
@@ -194,18 +200,24 @@ def test_question_archetypes_have_exact_approved_ids():
 
 def test_rubric_axes_are_exact_and_weights_remain_todo():
     rubric = _load_yaml("rubric.yaml")
-    axes = _mapping_list(rubric, "axes")
-    axis_ids = [axis.get("id", axis.get("axis")) for axis in axes]
+    axes = _mapping_list(rubric, "rubric")
+    axis_ids = [axis.get("axis") for axis in axes]
 
     assert len(axes) == len(RUBRIC_AXES)
+    assert all(
+        isinstance(axis_id, str) for axis_id in axis_ids
+    ), "every rubric entry must have a string axis"
     assert len(axis_ids) == len(set(axis_ids))
     assert set(axis_ids) == RUBRIC_AXES
-    assert all(axis["weight"] == "TODO" for axis in axes)
+    for axis_index, axis in enumerate(axes):
+        axis_context = f"rubric[{axis_index}] {axis['axis']!r}"
+        assert "id" not in axis, f"{axis_context} must be identified only by axis"
+        assert axis.get("weight") == "TODO", f"{axis_context}.weight must be TODO"
 
 
 def test_behavioral_bank_contains_six_unfilled_star_entries():
     behavioral = _load_yaml("behavioral_bank.yaml")
-    entries = _mapping_list(behavioral, "entries")
+    entries = _mapping_list(behavioral, "behavioral")
     entry_ids = [entry.get("id") for entry in entries]
 
     assert len(entries) == len(BEHAVIORAL_IDS), (
@@ -220,19 +232,39 @@ def test_behavioral_bank_contains_six_unfilled_star_entries():
     )
 
     for entry_index, entry in enumerate(entries):
-        entry_context = f"entries[{entry_index}] {entry['id']!r}"
-        missing_keys = (STAR_FIELDS | {"source_brief"}) - entry.keys()
+        entry_context = f"behavioral[{entry_index}] {entry['id']!r}"
+        missing_keys = {"question_pattern", "star", "source_brief"} - entry.keys()
         assert not missing_keys, f"{entry_context}: missing {sorted(missing_keys)}"
+        assert isinstance(
+            entry["question_pattern"], list
+        ), f"{entry_context}.question_pattern must be a list"
+        assert entry[
+            "question_pattern"
+        ], f"{entry_context}.question_pattern must not be empty"
+        assert isinstance(
+            entry["star"], dict
+        ), f"{entry_context}.star must be a mapping"
+        missing_star_fields = STAR_FIELDS - entry["star"].keys()
+        assert not missing_star_fields, (
+            f"{entry_context}.star: missing {sorted(missing_star_fields)}"
+        )
         for field in STAR_FIELDS:
-            assert entry[field] == "TODO", f"{entry_context}.{field} must be TODO"
+            assert entry["star"][field] == "TODO", (
+                f"{entry_context}.star.{field} must be TODO"
+            )
         assert entry["source_brief"] == "TODO", (
             f"{entry_context}.source_brief must be TODO"
         )
 
 
 def test_workflow_review_anecdote_remains_human_owned():
-    workflow = _load_yaml("workflow_narrative.yaml")
+    workflow_data = _load_yaml("workflow_narrative.yaml")
+    workflow = workflow_data["workflow"]
+    assert isinstance(workflow, dict), "workflow must be a mapping"
     anecdote = workflow["review_discipline_anecdote"]
+    assert isinstance(
+        anecdote, dict
+    ), "workflow.review_discipline_anecdote must be a mapping"
 
     expected_todo_fields = {
         "situation",
@@ -245,7 +277,9 @@ def test_workflow_review_anecdote_remains_human_owned():
 
 
 def test_company_specific_motivation_blocks_remain_empty():
-    motivation = _load_yaml("motivation_blocks.yaml")
+    motivation_data = _load_yaml("motivation_blocks.yaml")
+    motivation = motivation_data["motivation"]
+    assert isinstance(motivation, dict), "motivation must be a mapping"
     assert motivation["per_company"] == []
 
 
