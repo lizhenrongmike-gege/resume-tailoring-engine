@@ -113,13 +113,12 @@ marked `draft_needs_confirmation`.
 
 ### Reconciliation Flags
 
-**A. NuOnc resume/ledger discrepancy:** The handoff reports a resume/ledger
-discrepancy and says genuine technical agent work is unconfirmed. The current
-sources inspected during this build contain no NuOnc entry in
-`career_ledger.yaml`, and the current tracked resume-material search found no
-NuOnc entry. No brief was created, no source was edited, and a human must
-reconcile the handoff with the current resume/ledger state before any NuOnc
-narrative is used.
+**A. NuOnc resume/ledger discrepancy:** The tracked sample resume
+`examples/sample_resume.pdf` contains NuOnc, while the current local
+`career_ledger.yaml` contains no NuOnc entry. This resume/ledger inconsistency
+requires human resolution, and genuine technical agent work remains unconfirmed
+per the handoff. No brief was created, no source was edited, and do not use a
+NuOnc narrative until the discrepancy is resolved.
 
 **B. `networking_pipeline` current-architecture mismatch:** The ledger reflects
 an earlier provider-heavy iteration, while the owner reports a newer four-stage
