@@ -25,6 +25,44 @@ BRIEF_IDS = {
     "marketplace_roi",
     "ant_risk_analysis",
 }
+EXPECTED_LEDGER_REFS = {
+    "resume_engine": [
+        "agentagnostic_1",
+        "agentagnostic_2",
+        "agentagnostic_3",
+        "agentagnostic_4",
+        "agentagnostic_5",
+        "agentagnostic_6",
+    ],
+    "networking_pipeline": [
+        "aipowered_1",
+        "aipowered_2",
+        "aipowered_3",
+        "aipowered_4",
+        "aipowered_5",
+        "aipowered_6",
+    ],
+    "ecloud_extraction": [
+        "ecloud_1",
+        "ecloud_2",
+        "ecloud_3",
+        "ecloud_4",
+        "ecloud_5",
+    ],
+    "autismgpt_growth": [
+        "autismgpt_1",
+        "autismgpt_2",
+        "autismgpt_3",
+        "autismgpt_4",
+    ],
+    "marketplace_roi": [
+        "marketplace_1",
+        "marketplace_2",
+        "marketplace_3",
+        "marketplace_4",
+    ],
+    "ant_risk_analysis": ["ant_2", "ant_3"],
+}
 REQUIRED_BRIEF_KEYS = {
     "id",
     "title",
@@ -52,6 +90,87 @@ ARCHETYPE_IDS = {
     "project_deep_dive",
     "ai_coding_workflow",
     "founder_motivation",
+}
+EXPECTED_ARCHETYPES = {
+    "project_deep_dive": {
+        "id": "project_deep_dive",
+        "triggers": [
+            "who uses it",
+            "what problem",
+            "how did you decide",
+            "architecture",
+            "what would break",
+            "10x",
+        ],
+        "rubric_axes": [
+            "agency",
+            "judgment",
+            "failure_mode",
+            "honesty",
+            "compression",
+            "fit",
+        ],
+        "length_norm_words": [80, 150],
+        "skeleton": [
+            "one_liner (user_and_problem)",
+            "why_i_built_it",
+            "2-3 architecture_decisions (choice + reason + tradeoff_accepted)",
+            "1-2 scale_failure_modes (bottleneck + what_id_change)",
+        ],
+        "pull_from": "narrative_bank.project_briefs[selected]",
+        "select_by": "track filter, then retrieval_tags overlap with JD",
+    },
+    "ai_coding_workflow": {
+        "id": "ai_coding_workflow",
+        "triggers": [
+            "Cursor",
+            "Claude Code",
+            "Copilot",
+            "MCP",
+            "AI-assisted",
+            "development workflow",
+            "best practices",
+        ],
+        "rubric_axes": [
+            "ai_fluency",
+            "judgment",
+            "honesty",
+            "compression",
+        ],
+        "length_norm_words": [70, 130],
+        "skeleton": [
+            "stack_and_loop",
+            "trust_boundaries",
+            "review_discipline_anecdote (compressed)",
+            "best_practice_developed",
+            "cost_discipline (one line)",
+        ],
+        "pull_from": "workflow_narrative.workflow",
+    },
+    "founder_motivation": {
+        "id": "founder_motivation",
+        "triggers": [
+            "do you want to be a founder",
+            "residency",
+            "why this company",
+            "why this role",
+            "trajectory",
+        ],
+        "rubric_axes": [
+            "agency",
+            "fit",
+            "honesty",
+            "compression",
+        ],
+        "length_norm_words": [40, 100],
+        "skeleton": [
+            "ownership_statement",
+            "trajectory (if asked)",
+            "why_company_template (tailored)",
+            "availability (if asked)",
+        ],
+        "pull_from": "motivation_blocks.motivation",
+    },
 }
 RUBRIC_AXES = {
     "agency",
@@ -164,6 +283,9 @@ def test_narrative_briefs_satisfy_schema_and_ledger_contract():
             assert not missing_decision_keys, (
                 f"{decision_context}: missing {sorted(missing_decision_keys)}"
             )
+            assert decision.get("_status") == "draft_needs_confirmation", (
+                f"{decision_context}._status must be draft_needs_confirmation"
+            )
 
         for failure_index, failure_mode in enumerate(brief["scale_failure_modes"]):
             failure_context = (
@@ -189,6 +311,9 @@ def test_narrative_briefs_satisfy_schema_and_ledger_contract():
         )
         unknown_refs = set(brief["ledger_refs"]) - achievement_ids
         assert not unknown_refs, f"{brief_context}: unknown ledger refs {unknown_refs}"
+        assert brief["ledger_refs"] == EXPECTED_LEDGER_REFS[brief["id"]], (
+            f"{brief_context}.ledger_refs must match the approved project ledger refs"
+        )
 
 
 def test_question_archetypes_have_exact_approved_ids():
@@ -198,7 +323,19 @@ def test_question_archetypes_have_exact_approved_ids():
     assert {archetype["id"] for archetype in archetypes} == ARCHETYPE_IDS
 
 
-def test_rubric_axes_are_exact_and_weights_remain_todo():
+def test_question_archetypes_require_human_review():
+    archetype_data = _load_yaml("question_archetypes.yaml")
+    assert archetype_data.get("human_review_required") is True
+
+
+@pytest.mark.parametrize("archetype_id", tuple(EXPECTED_ARCHETYPES))
+def test_question_archetype_matches_exact_assembly_contract(archetype_id):
+    archetypes = _mapping_list(_load_yaml("question_archetypes.yaml"), "archetypes")
+    archetypes_by_id = {archetype["id"]: archetype for archetype in archetypes}
+    assert archetypes_by_id[archetype_id] == EXPECTED_ARCHETYPES[archetype_id]
+
+
+def test_rubric_axes_are_exact_and_human_owned_fields_remain_todo():
     rubric = _load_yaml("rubric.yaml")
     axes = _mapping_list(rubric, "rubric")
     axis_ids = [axis.get("axis") for axis in axes]
@@ -212,7 +349,8 @@ def test_rubric_axes_are_exact_and_weights_remain_todo():
     for axis_index, axis in enumerate(axes):
         axis_context = f"rubric[{axis_index}] {axis['axis']!r}"
         assert "id" not in axis, f"{axis_context} must be identified only by axis"
-        assert axis.get("weight") == "TODO", f"{axis_context}.weight must be TODO"
+        for field in ("weight", "looks_like", "anti_signal", "notes"):
+            assert axis.get(field) == "TODO", f"{axis_context}.{field} must be TODO"
 
 
 def test_behavioral_bank_contains_six_unfilled_star_entries():
@@ -257,6 +395,24 @@ def test_behavioral_bank_contains_six_unfilled_star_entries():
         )
 
 
+def test_workflow_populated_drafts_require_confirmation():
+    workflow_data = _load_yaml("workflow_narrative.yaml")
+    workflow = workflow_data["workflow"]
+    assert isinstance(workflow, dict), "workflow must be a mapping"
+
+    for field in (
+        "stack_and_loop",
+        "trust_boundaries",
+        "best_practice_developed",
+        "cost_discipline",
+    ):
+        assert field in workflow, f"workflow.{field} is required"
+        if workflow[field]:
+            assert workflow.get(f"{field}_status") == "draft_needs_confirmation", (
+                f"workflow.{field}_status must be draft_needs_confirmation"
+            )
+
+
 def test_workflow_review_anecdote_remains_human_owned():
     workflow_data = _load_yaml("workflow_narrative.yaml")
     workflow = workflow_data["workflow"]
@@ -274,6 +430,29 @@ def test_workflow_review_anecdote_remains_human_owned():
     }
     assert all(anecdote[field] == "TODO" for field in expected_todo_fields)
     assert anecdote["_status"] == "draft_needs_confirmation"
+
+
+def test_motivation_populated_drafts_require_confirmation_and_keep_placeholders():
+    motivation_data = _load_yaml("motivation_blocks.yaml")
+    motivation = motivation_data["motivation"]
+    assert isinstance(motivation, dict), "motivation must be a mapping"
+
+    for field in (
+        "ownership_statement",
+        "trajectory",
+        "availability",
+        "why_company_template",
+    ):
+        assert field in motivation, f"motivation.{field} is required"
+        if motivation[field]:
+            assert (
+                motivation.get(f"{field}_status") == "draft_needs_confirmation"
+            ), f"motivation.{field}_status must be draft_needs_confirmation"
+
+    assert "{availability_date}" in motivation["availability"]
+    assert "{residency_timing_or_duration}" in motivation["availability"]
+    assert "{company}" in motivation["why_company_template"]
+    assert "{specific_thing_about_them}" in motivation["why_company_template"]
 
 
 def test_company_specific_motivation_blocks_remain_empty():
