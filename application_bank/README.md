@@ -14,7 +14,8 @@ declarative assembly metadata for application answers.
 3. Pull only the fields and ordered skeleton specified by the selected
    archetype.
 4. Use the model only for the final tailoring pass against the job description.
-5. Enforce the selected rubric axes and length norm.
+5. Enforce the length norm now. Treat rubric scoring and guidance as manual and
+   incomplete until a human fills `rubric.yaml`.
 6. Require mandatory human factual review before submission.
 
 Answers must never auto-ship or auto-send. They are drafts until a human has
@@ -45,15 +46,16 @@ verified every fact, inference, metric, and claim against the source material.
   confirmation before use.
 - Use deterministic classification, retrieval, field selection, and validation;
   reserve the model for final judgment and tailoring.
-- Use one defensible metric per answer and front-load the user, problem,
-  decision, or result that directly answers the question.
+- For project deep-dive answers, use one defensible metric when relevant and
+  front-load the user, problem, decision, or result that directly answers the
+  question. Workflow and motivation answers do not require a metric.
 - Human factual review is mandatory before submission. Answers never auto-ship
   or auto-send.
-- No ModyLife brief was created, per owner direction. NuOnc also has no brief.
 
-Project briefs double as STAR scripts. Reuse `architecture_decisions` and
-`scale_failure_modes` as Action and Result material rather than duplicating
-stories.
+Project briefs double as STAR sources. `architecture_decisions` can supply
+Action material, while a verified outcome or `the_one_metric` can supply the
+Result. `scale_failure_modes` support tradeoff and what-would-change reflection;
+they must not be presented as observed Results unless confirmed.
 
 ## Live Build Status
 
@@ -106,13 +108,18 @@ marked `draft_needs_confirmation`.
 - The workflow review-discipline anecdote.
 - The company-specific `per_company` list.
 - Availability date and residency timing or duration placeholders.
+- Company motivation placeholders: `{company}` and
+  `{specific_thing_about_them}`.
 
 ### Reconciliation Flags
 
-**A. NuOnc resume/ledger discrepancy:** NuOnc appears in existing resume and
-ledger material, while genuine technical agent work is unconfirmed. No brief
-was created, the source resume and ledger remain unchanged, and a human must
-resolve the discrepancy before any NuOnc narrative is used.
+**A. NuOnc resume/ledger discrepancy:** The handoff reports a resume/ledger
+discrepancy and says genuine technical agent work is unconfirmed. The current
+sources inspected during this build contain no NuOnc entry in
+`career_ledger.yaml`, and the current tracked resume-material search found no
+NuOnc entry. No brief was created, no source was edited, and a human must
+reconcile the handoff with the current resume/ledger state before any NuOnc
+narrative is used.
 
 **B. `networking_pipeline` current-architecture mismatch:** The ledger reflects
 an earlier provider-heavy iteration, while the owner reports a newer four-stage
@@ -129,4 +136,4 @@ No ModyLife brief was created at the owner's request.
 - `pytest tests/test_application_bank.py -q`: 14 passed; one `pytest-asyncio`
   deprecation warning.
 - Direct `yaml.safe_load` parse: all six YAML files reported `OK`.
-- `git diff --check`: passed with no output.
+- `git diff --check 229cac5..HEAD`: passed with no output.
