@@ -94,10 +94,10 @@ stories.
 
 ### Inferred Fields
 
-The marked `user_and_problem` and `why_i_built_it` fields, every architecture
-reason and accepted tradeoff, every scale failure mode, all workflow narrative
-chunks, and generic motivation text are inferred drafts. All are marked
-`draft_needs_confirmation`.
+The marked `user_and_problem` and `why_i_built_it` fields, architecture decision
+choices, reasons, and accepted tradeoffs, every scale failure mode, all workflow
+narrative chunks, and generic motivation text may be inferred drafts. All are
+marked `draft_needs_confirmation`.
 
 ### Stubs Left
 
@@ -109,15 +109,16 @@ chunks, and generic motivation text are inferred drafts. All are marked
 
 ### Reconciliation Flags
 
-**A. NuOnc resume/ledger discrepancy:** Genuine technical agent work is
-unconfirmed. No project brief was created, the resume and ledger were not
-edited, and a human must resolve the discrepancy before any NuOnc narrative is
-used.
+**A. NuOnc resume/ledger discrepancy:** NuOnc appears in existing resume and
+ledger material, while genuine technical agent work is unconfirmed. No brief
+was created, the source resume and ledger remain unchanged, and a human must
+resolve the discrepancy before any NuOnc narrative is used.
 
 **B. `networking_pipeline` current-architecture mismatch:** The ledger reflects
 an earlier provider-heavy iteration, while the owner reports a newer four-stage
 deterministic architecture. TODO: reconcile with the current architecture. The
-newer design is not treated as verified, and source files remain unchanged.
+brief remains bounded to ledger facts; the newer architecture is unverified,
+and source files remain unchanged.
 
 ### Explicit Exclusion
 
