@@ -13,8 +13,8 @@ motivation:
     {residency_timing_or_duration}.
   availability_status: draft_needs_confirmation
   why_company_template: >-
-    I am interested in {company} because {specific_thing_about_them} connects
-    directly to relevant project evidence I can discuss, including the choices,
-    tradeoffs, and measured results behind that work.
+    I am interested in {company} because of {specific_thing_about_them}. It
+    matches the kind of problems I want to own, and I would connect my most
+    relevant verified experience to the role.
   why_company_template_status: draft_needs_confirmation
   per_company: []

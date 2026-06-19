@@ -1,18 +1,11 @@
 workflow:
   stack_and_loop: >-
-    My primary draft workflow uses Claude Code to inspect the repository, draft
-    a bounded change, run checks, and iterate from the results. That preference
-    needs confirmation. I keep the workflow portable so Cursor and Copilot can
-    be targets for the same repository instructions without claiming verified
-    personal use of either tool.
+    I use Claude Code to inspect context, propose bounded changes, run tests and
+    checks, then iterate on the results.
   stack_and_loop_status: draft_needs_confirmation
   trust_boundaries: >-
-    I trust coding agents with bounded drafts, repository exploration, and
-    iteration. I do not treat them as the source of truth for facts, metrics,
-    source ceilings, deterministic document output, or final submission.
-    Persistent ledger state and deterministic clients and output paths stay
-    outside model judgment, with tests, parsing and format checks, and human
-    review before commit or submission.
+    The agent drafts and explores; I verify facts, metrics, tests, generated
+    files, and the final submission.
   trust_boundaries_status: draft_needs_confirmation
   review_discipline_anecdote:
     situation: TODO
@@ -21,15 +14,10 @@ workflow:
     correction_and_result: TODO
     _status: draft_needs_confirmation
   best_practice_developed: >-
-    I use thin model judgment around deterministic state, clients, rendering,
-    and orchestration. A persistent ledger carries verified facts across
-    sessions, while repository tests and parsing and format checks constrain
-    each iteration. AGENTS.md can serve as a cross-tool instruction standard,
-    but that practice and its benefits still need confirmation.
+    I write structured project instructions and use deterministic tools for
+    repeatable work, reserving the model for decisions that require judgment.
   best_practice_developed_status: draft_needs_confirmation
   cost_discipline: >-
-    I reserve model judgment for tailoring and personalization, then use
-    deterministic discovery, filtering, validation, state, rendering, and
-    orchestration where the repository supports them. I verify the current
-    implementation before describing any pipeline architecture or cost result.
+    I use deterministic discovery, filtering, state, and rendering, then
+    reserve the model for tailoring and personalization.
   cost_discipline_status: draft_needs_confirmation
