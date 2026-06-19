@@ -1,0 +1,20 @@
+motivation:
+  ownership_statement: >-
+    I am motivated by taking ownership of a real problem, making the tradeoffs
+    explicit, and shipping work whose result can be measured.
+  ownership_statement_status: draft_needs_confirmation
+  trajectory: >-
+    I want to earn increasing ownership by solving harder problems and
+    delivering useful systems. I may eventually found a company, but I do not
+    treat that as a fixed plan or a substitute for the work in front of me.
+  trajectory_status: draft_needs_confirmation
+  availability: >-
+    I can start {availability_date} and can commit to
+    {residency_timing_or_duration}.
+  availability_status: draft_needs_confirmation
+  why_company_template: >-
+    I am interested in {company} because {specific_thing_about_them} connects
+    directly to relevant project evidence I can discuss, including the choices,
+    tradeoffs, and measured results behind that work.
+  why_company_template_status: draft_needs_confirmation
+  per_company: []
