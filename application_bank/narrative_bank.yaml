@@ -2,7 +2,7 @@ project_briefs:
   - id: resume_engine
     title: Agent-Agnostic Resume Tailoring Engine
     track:
-      - technical
+      - ai_engineer
     ledger_refs:
       - agentagnostic_1
       - agentagnostic_2
@@ -60,6 +60,13 @@ project_briefs:
       - SQLite
       - REST API
     retrieval_tags:
+      - ai_engineering
+      - workflow_automation
+      - full_stack
+      - agent_orchestration
+      - state_management
+      - document_generation
+      - cost_optimization
       - resume_tailoring
       - agent_agnostic
       - persistent_yaml_state
@@ -72,19 +79,21 @@ project_briefs:
       - fastapi
       - react
       - sqlite
-    reframe_ceiling:
-      - Frame as an independently built resume-tailoring and workflow-automation tool.
-      - Do not claim commercial adoption, commercial product status, enterprise deployment, or production deployment at scale.
-      - Do not claim official compatibility with coding-agent vendors or any third-party certification.
-      - Do not claim universal environment support, external ATS certification, universal ATS compatibility, or guaranteed parsing on untested proprietary systems.
-      - Do not claim benchmarked token-cost savings without measured values.
-      - Do not claim multi-user authentication or established multi-user operation.
+    reframe_ceiling: >-
+      Frame as an independently built resume-tailoring and workflow-automation tool.
+      Do not claim commercial adoption, commercial product status, enterprise
+      deployment, or production deployment at scale. Do not claim official
+      compatibility with coding-agent vendors or any third-party certification. Do
+      not claim universal environment support, external ATS certification, universal
+      ATS compatibility, or guaranteed parsing on untested proprietary systems. Do
+      not claim benchmarked token-cost savings without measured values. Do not claim
+      multi-user authentication or established multi-user operation.
     usage: default
 
   - id: networking_pipeline
     title: AI-Powered Networking and Outreach Automation Pipeline
     track:
-      - technical
+      - ai_engineer
       - gtm
     ledger_refs:
       - aipowered_1
@@ -113,7 +122,7 @@ project_briefs:
         _status: draft_needs_confirmation
       - choice: Ground personalization in recipient research briefs and embedding-matched ledger proof points, then integrate Gmail through OAuth2, parallel workers, and JSONL logs.
         reason: This supports recipient-specific drafts, batch preparation, and stage-level observability.
-        tradeoff_accepted: Gmail quotas, review requirements, and JSONL-based recovery limit how far the workflow can scale unattended.
+        tradeoff_accepted: Gmail quotas and review requirements limit unattended scale; JSONL logging provides observability and an audit trail, not robust recovery or checkpointing.
         _status: draft_needs_confirmation
     scale_failure_modes:
       - bottleneck: Provider and Gmail rate limits
@@ -145,6 +154,13 @@ project_briefs:
       - JSONL
       - observability
     retrieval_tags:
+      - workflow_automation
+      - sales_automation
+      - lead_generation
+      - personalization
+      - api_integration
+      - fault_tolerance
+      - cost_optimization
       - outbound_prospecting
       - persona_segmentation
       - qualification_gates
@@ -157,12 +173,15 @@ project_briefs:
       - gmail_oauth2
       - parallel_workers
       - jsonl_observability
-    reframe_ceiling:
-      - Frame as an independently built outreach automation pipeline for discovery, qualification, validation, personalized drafts, and draft scheduling.
-      - Do not claim provider partnerships, guaranteed contact accuracy, guaranteed deliverability, guaranteed uptime, or negotiated Gmail quotas.
-      - Do not claim LinkedIn automation or scraping beyond the stated research workflow.
-      - Do not claim automatic sending without review, production SaaS deployment, or production-grade recovery beyond the stated JSONL logging.
-      - Do not describe validation as bypassing security controls in a malicious or unauthorized way.
+    reframe_ceiling: >-
+      Frame as an independently built outreach automation pipeline for discovery,
+      qualification, validation, personalized drafts, and draft scheduling. Do not
+      claim provider partnerships, guaranteed contact accuracy, guaranteed
+      deliverability, guaranteed uptime, or negotiated Gmail quotas. Do not claim
+      LinkedIn automation or scraping beyond the stated research workflow. Do not
+      claim automatic sending without review, production SaaS deployment, or
+      production-grade recovery beyond the stated JSONL logging. Do not describe
+      validation as bypassing security controls in a malicious or unauthorized way.
     reconciliation:
       note: "TODO: reconcile with current architecture"
       detail: The ledger reflects an earlier provider-heavy iteration, while the owner reports a newer four-stage deterministic design; this brief does not treat the newer design as verified.
@@ -172,7 +191,7 @@ project_briefs:
   - id: ecloud_extraction
     title: Multilingual PCB Order Extraction Pipeline
     track:
-      - technical
+      - ai_engineer
     ledger_refs:
       - ecloud_1
       - ecloud_2
@@ -222,6 +241,12 @@ project_briefs:
       - human review
       - processing time
     retrieval_tags:
+      - ai_engineering
+      - workflow_automation
+      - document_processing
+      - llm_extraction
+      - data_normalization
+      - api_integration
       - document_extraction
       - pcb_order_intake
       - five_input_formats
@@ -233,12 +258,15 @@ project_briefs:
       - canonical_mapping
       - fastapi
       - rest_integration
-    reframe_ceiling:
-      - Frame as project-based workflow automation for PCB order intake, LLM extraction, normalization, human review, and API integration.
-      - Do not claim long-term employment, custom model training, guaranteed or universal extraction accuracy, or zero mapping errors in every case.
-      - Do not claim that all human review or every PCB order scenario was eliminated.
-      - Do not claim ownership of the client website, broader production infrastructure, or production manufacturing authority.
-      - Do not claim elimination of all production delays.
+    reframe_ceiling: >-
+      Frame as project-based workflow automation for PCB order intake, LLM
+      extraction, normalization, human review, and API integration. Do not claim
+      long-term employment, custom model training, guaranteed or universal
+      extraction accuracy, or zero mapping errors in every case. Do not claim that
+      all human review or every PCB order scenario was eliminated. Do not claim
+      ownership of the client website, broader production infrastructure, or
+      production manufacturing authority. Do not claim elimination of all production
+      delays.
     usage: default
 
   - id: autismgpt_growth
@@ -251,7 +279,7 @@ project_briefs:
       - autismgpt_3
       - autismgpt_4
     one_liner: GTM engineering across funnel tracking, customer research, lifecycle onboarding, and manual-before-automated outbound.
-    user_and_problem: Paid-user activation, churn expectations, fragmented funnel visibility, and untested outbound needed measured growth systems.
+    user_and_problem: Paid users were not consistently becoming active, churn reasons were unclear, funnel data was fragmented, and outbound had not been validated.
     user_and_problem_status: draft_needs_confirmation
     why_i_built_it: I built connected research, instrumentation, onboarding, and outbound workflows so growth decisions could use observed customer and funnel evidence.
     why_i_built_it_status: draft_needs_confirmation
@@ -304,6 +332,11 @@ project_briefs:
       - LLM personalization
       - outbound
     retrieval_tags:
+      - growth_engineering
+      - product_analytics
+      - funnel_analytics
+      - lifecycle_marketing
+      - outbound_automation
       - gtm_engineering
       - paid_activation
       - lifecycle_onboarding
@@ -318,11 +351,14 @@ project_briefs:
       - manual_first_outbound
       - clay
       - instantly
-    reframe_ceiling:
-      - Frame as contract growth engineering, funnel analytics, customer research, lifecycle activation, and founder-facing growth execution.
-      - Do not claim full-time employment, sole product ownership, company-strategy ownership, paid media management, or large-scale sales ownership.
-      - Do not claim statistical causality from the observed cohort lift or that interviews alone fully explain all churn.
-      - Do not claim legal or clinical expertise, legal conclusions, recurring revenue closed, a full data warehouse, or comprehensive BI ownership.
+    reframe_ceiling: >-
+      Frame as contract growth engineering, funnel analytics, customer research,
+      lifecycle activation, and founder-facing growth execution. Do not claim
+      full-time employment, sole product ownership, company-strategy ownership, paid
+      media management, or large-scale sales ownership. Do not claim statistical
+      causality from the observed cohort lift or that interviews alone fully explain
+      all churn. Do not claim legal or clinical expertise, legal conclusions,
+      recurring revenue closed, a full data warehouse, or comprehensive BI ownership.
     usage: default
 
   - id: marketplace_roi
@@ -379,6 +415,11 @@ project_briefs:
       - route heatmaps
       - dashboards
     retrieval_tags:
+      - data_analysis
+      - statistical_modeling
+      - marketplace_analytics
+      - logistics_analytics
+      - roi_modeling
       - public_olist_dataset
       - marketplace_economics
       - route_risk
@@ -391,10 +432,12 @@ project_briefs:
       - scenario_npv
       - scenario_roi
       - worst_20_percent_routes
-    reframe_ceiling:
-      - Frame as a personal, independent marketplace analytics and ROI-modeling project using public Olist data.
-      - Do not claim private Olist access, access to company systems, operational implementation, or adoption by Olist.
-      - Do not claim causal certainty, proven operational results, or realized savings from simulated interventions.
+    reframe_ceiling: >-
+      Frame as a personal, independent marketplace analytics and ROI-modeling project
+      using public Olist data. Do not claim private Olist access, access to company
+      systems, operational implementation, or adoption by Olist. Do not claim causal
+      certainty, proven operational results, or realized savings from simulated
+      interventions.
     usage: default
 
   - id: ant_risk_analysis
@@ -446,6 +489,11 @@ project_briefs:
       - merchant risk
       - account freezes
     retrieval_tags:
+      - data_analysis
+      - fraud_investigation
+      - operations_analysis
+      - process_improvement
+      - risk_analysis
       - risk_operations
       - excel_reconciliation
       - composite_keys
@@ -458,9 +506,12 @@ project_briefs:
       - link_analysis
       - coordinated_abuse
       - merchant_risk
-    reframe_ceiling:
-      - Frame as risk-operations analysis, Excel reconciliation, root-cause work, product feedback, and merchant-abuse investigation support.
-      - Do not frame this as a software build or claim software ownership, internal screening-software ownership, or model development.
-      - Do not claim final policy ownership, full product-roadmap ownership, executive regulatory authority, or single-handed enforcement authority.
-      - Do not claim that all escalations were eliminated or that link signals alone determined case outcomes.
+    reframe_ceiling: >-
+      Frame as risk-operations analysis, Excel reconciliation, root-cause work,
+      product feedback, and merchant-abuse investigation support. Do not frame this
+      as a software build or claim software ownership, internal screening-software
+      ownership, or model development. Do not claim final policy ownership, full
+      product-roadmap ownership, executive regulatory authority, or single-handed
+      enforcement authority. Do not claim that all escalations were eliminated or
+      that link signals alone determined case outcomes.
     usage: default
