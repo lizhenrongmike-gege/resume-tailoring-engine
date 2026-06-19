@@ -132,7 +132,7 @@ No ModyLife brief was created at the owner's request.
 
 ### Validation Summary
 
-- `pytest tests/test_application_bank.py -q`: 14 passed; one `pytest-asyncio`
+- `pytest tests/test_application_bank.py -q`: 20 passed; one `pytest-asyncio`
   deprecation warning.
 - Direct `yaml.safe_load` parse: all six YAML files reported `OK`.
 - `git diff --check 229cac5..HEAD`: passed with no output.
