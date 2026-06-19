@@ -1,0 +1,67 @@
+behavioral:
+  - id: ambiguity_shifting_priorities
+    question_pattern:
+      - shifting priorities
+      - ambiguity
+      - little information
+    star:
+      situation: TODO
+      task: TODO
+      action: TODO
+      result: TODO
+    source_brief: TODO
+  - id: hard_tradeoff
+    question_pattern:
+      - difficult decision
+      - tradeoff
+      - what would you do differently
+    star:
+      situation: TODO
+      task: TODO
+      action: TODO
+      result: TODO
+    source_brief: TODO
+  - id: failure_or_mistake
+    question_pattern:
+      - failure
+      - mistake
+      - learned
+    star:
+      situation: TODO
+      task: TODO
+      action: TODO
+      result: TODO
+    source_brief: TODO
+  - id: conflict_or_pushback
+    question_pattern:
+      - conflict
+      - disagreement
+      - pushback
+    star:
+      situation: TODO
+      task: TODO
+      action: TODO
+      result: TODO
+    source_brief: TODO
+  - id: ownership_without_authority
+    question_pattern:
+      - ownership
+      - influence without authority
+      - initiative
+    star:
+      situation: TODO
+      task: TODO
+      action: TODO
+      result: TODO
+    source_brief: TODO
+  - id: learning_under_pressure
+    question_pattern:
+      - learned quickly
+      - unfamiliar problem
+      - tight deadline
+    star:
+      situation: TODO
+      task: TODO
+      action: TODO
+      result: TODO
+    source_brief: TODO

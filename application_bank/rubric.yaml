@@ -1,0 +1,36 @@
+rubric:
+  - axis: agency
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO
+  - axis: judgment
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO
+  - axis: failure_mode
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO
+  - axis: honesty
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO
+  - axis: ai_fluency
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO
+  - axis: compression
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO
+  - axis: fit
+    weight: TODO
+    looks_like: TODO
+    anti_signal: TODO
+    notes: TODO

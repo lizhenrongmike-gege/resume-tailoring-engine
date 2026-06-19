@@ -1,0 +1,74 @@
+human_review_required: true
+archetypes:
+  - id: project_deep_dive
+    triggers:
+      - who uses it
+      - what problem
+      - how did you decide
+      - architecture
+      - what would break
+      - 10x
+    rubric_axes:
+      - agency
+      - judgment
+      - failure_mode
+      - honesty
+      - compression
+      - fit
+    length_norm_words:
+      - 80
+      - 150
+    skeleton:
+      - one_liner
+      - user_and_problem
+      - why_i_built_it
+      - architecture_decisions
+      - scale_failure_modes
+      - the_one_metric
+    pull_from: narrative_bank.project_briefs[selected]
+    select_by: retrieval_tags overlap with JD
+  - id: ai_coding_workflow
+    triggers:
+      - Cursor
+      - Claude Code
+      - Copilot
+      - MCP
+      - AI-assisted
+      - development workflow
+      - best practices
+    rubric_axes:
+      - ai_fluency
+      - judgment
+      - honesty
+      - compression
+    length_norm_words:
+      - 70
+      - 130
+    skeleton:
+      - stack_and_iteration_loop
+      - trust_boundaries
+      - review_discipline_anecdote
+      - reusable_practice
+      - cost_discipline
+    pull_from: workflow_narrative.workflow
+  - id: founder_motivation
+    triggers:
+      - do you want to be a founder
+      - residency
+      - why this company
+      - why this role
+      - trajectory
+    rubric_axes:
+      - agency
+      - fit
+      - honesty
+      - compression
+    length_norm_words:
+      - 40
+      - 100
+    skeleton:
+      - ownership
+      - trajectory
+      - company_template
+      - availability
+    pull_from: motivation_blocks.motivation
