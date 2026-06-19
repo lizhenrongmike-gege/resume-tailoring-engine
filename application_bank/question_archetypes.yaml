@@ -19,12 +19,10 @@ archetypes:
       - 80
       - 150
     skeleton:
-      - one_liner
-      - user_and_problem
+      - one_liner (user_and_problem)
       - why_i_built_it
-      - architecture_decisions
-      - scale_failure_modes
-      - the_one_metric
+      - 2-3 architecture_decisions (choice + reason + tradeoff_accepted)
+      - 1-2 scale_failure_modes (bottleneck + what_id_change)
     pull_from: narrative_bank.project_briefs[selected]
     select_by: retrieval_tags overlap with JD
   - id: ai_coding_workflow
@@ -45,11 +43,11 @@ archetypes:
       - 70
       - 130
     skeleton:
-      - stack_and_iteration_loop
+      - stack_and_loop
       - trust_boundaries
-      - review_discipline_anecdote
-      - reusable_practice
-      - cost_discipline
+      - review_discipline_anecdote (compressed)
+      - best_practice_developed
+      - cost_discipline (one line)
     pull_from: workflow_narrative.workflow
   - id: founder_motivation
     triggers:
@@ -67,8 +65,7 @@ archetypes:
       - 40
       - 100
     skeleton:
-      - ownership
-      - trajectory
-      - company_template
-      - availability
+      - ownership_statement
+      - why_company (tailored)
+      - availability (if asked)
     pull_from: motivation_blocks.motivation
