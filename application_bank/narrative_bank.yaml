@@ -1,0 +1,466 @@
+project_briefs:
+  - id: resume_engine
+    title: Agent-Agnostic Resume Tailoring Engine
+    track:
+      - technical
+    ledger_refs:
+      - agentagnostic_1
+      - agentagnostic_2
+      - agentagnostic_3
+      - agentagnostic_4
+      - agentagnostic_5
+      - agentagnostic_6
+    one_liner: Independent resume-tailoring engine with zero-LLM discovery, persistent YAML state, and deterministic DOCX generation for submission-ready application workflows.
+    user_and_problem: Job-application workflows span discovery, relevance filtering, tailoring, and reliable document generation; repeated resume parsing and formatting drift add cost and inconsistency.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I built it to connect those steps in one independent tool that can run inside modern coding agents without vendor lock-in.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Store verified career facts in a persistent YAML career ledger.
+        reason: Reusing structured state reduces repeated resume parsing and context-window load across tailoring sessions.
+        tradeoff_accepted: The ledger must stay structured and current before it can be trusted as long-term agent memory.
+        _status: draft_needs_confirmation
+      - choice: Use direct ATS sources, search fallback, and aggregator backup for zero-LLM discovery, followed by deterministic filtering.
+        reason: The tiers keep discovery model-free while compressing 1,400+ daily postings into 6 high-precision matches.
+        tradeoff_accepted: Source connectors and filter rules require maintenance as boards, URLs, and job language change.
+        _status: draft_needs_confirmation
+      - choice: Generate DOCX files through deterministic templates and direct Word XML composition.
+        reason: Model-independent rendering avoids formatting drift and supports ATS-parseable output.
+        tradeoff_accepted: Word XML and template behavior require more explicit implementation and compatibility testing.
+        _status: draft_needs_confirmation
+      - choice: Add JobCapture with a Chrome extension, FastAPI and SQLite backend, and React dashboard.
+        reason: One-click JD capture removes manual copy-paste and feeds a tracked queue into the batch tailoring flow.
+        tradeoff_accepted: The full-stack path adds components without establishing production-scale deployment or multi-user authentication.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: ATS source and filter drift
+        why: Board migrations, URL changes, and changing job language can reduce discovery coverage or match precision.
+        what_id_change: Expand source health checks, migration detection, and measured filter recalibration before increasing scan volume.
+        _status: draft_needs_confirmation
+      - bottleneck: Shared state and queue behavior at multi-user scale
+        why: The verified design uses YAML and SQLite and does not establish concurrent multi-user operation.
+        what_id_change: Introduce authenticated user boundaries, transactional state, and concurrency controls before supporting multiple users.
+        _status: draft_needs_confirmation
+    the_one_metric: Compressed 1,400+ daily postings to 6 high-precision matches with zero LLM discovery cost.
+    proof_keywords:
+      - resume tailoring
+      - DOCX generation
+      - Word XML
+      - agent-agnostic
+      - YAML
+      - career ledger
+      - state management
+      - context window
+      - docx-js
+      - ATS-compatible
+      - deterministic rendering
+      - Chrome extension
+      - FastAPI
+      - React
+      - SQLite
+      - REST API
+    retrieval_tags:
+      - resume_tailoring
+      - agent_agnostic
+      - persistent_yaml_state
+      - career_ledger
+      - zero_llm_discovery
+      - ats_connectors
+      - deterministic_docx
+      - word_xml
+      - job_capture
+      - fastapi
+      - react
+      - sqlite
+    reframe_ceiling:
+      - Frame as an independently built resume-tailoring and workflow-automation tool.
+      - Do not claim commercial adoption, commercial product status, enterprise deployment, or production deployment at scale.
+      - Do not claim official compatibility or certification from coding-agent vendors.
+      - Do not claim universal environment support, external ATS certification, universal ATS compatibility, or guaranteed parsing on untested proprietary systems.
+      - Do not claim benchmarked token-cost savings without measured values.
+      - Do not claim multi-user authentication or established multi-user operation.
+    usage: default
+
+  - id: networking_pipeline
+    title: AI-Powered Networking and Outreach Automation Pipeline
+    track:
+      - technical
+      - gtm
+    ledger_refs:
+      - aipowered_1
+      - aipowered_2
+      - aipowered_3
+      - aipowered_4
+      - aipowered_5
+      - aipowered_6
+    one_liner: Independent outbound prospecting pipeline for lead research, qualification, validation, personalized draft creation, Gmail integration, and funnel observability.
+    user_and_problem: A manual prospect-by-prospect workflow made hiring-manager and alumni research, qualification, contact validation, and personalized drafting expensive and slow.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I built the pipeline to replace a costly outreach stack while keeping qualification, validation, personalization, and audit visibility in one workflow.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Segment prospects into five personas and apply three qualification gates after enrichment.
+        reason: Domain reconciliation, seniority signals, and alumni overlap reduce false positives before personalization spend.
+        tradeoff_accepted: Curated high-trust accounts need a bypass, and the rules require review as targeting changes.
+        _status: draft_needs_confirmation
+      - choice: Route across four search backends and three enrichment providers with circuit-breaker fallback.
+        reason: Provider diversity kept the earlier pipeline running when APIs were rate-limited or unavailable.
+        tradeoff_accepted: More providers increase integration maintenance and do not guarantee uptime or contact accuracy.
+        _status: draft_needs_confirmation
+      - choice: Combine SMTP validation with NLP email-format inference and cache verified domain patterns.
+        reason: The fallback lowers validation cost when direct verification is limited.
+        tradeoff_accepted: Catch-all domains and inferred formats still require caution and cannot guarantee deliverability.
+        _status: draft_needs_confirmation
+      - choice: Ground personalization in recipient research briefs and embedding-matched ledger proof points, then integrate Gmail through OAuth2, parallel workers, and JSONL logs.
+        reason: This supports recipient-specific drafts, batch preparation, and stage-level observability.
+        tradeoff_accepted: Gmail quotas, review requirements, and JSONL-based recovery limit how far the workflow can scale unattended.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: Provider and Gmail rate limits
+        why: Higher lead volume increases pressure on search, enrichment, validation, and Gmail API quotas.
+        what_id_change: Add explicit queueing, provider health budgets, quota-aware backoff, and recovery checkpoints before raising throughput.
+        _status: draft_needs_confirmation
+      - bottleneck: Contact validity and deliverability
+        why: SMTP checks, inferred patterns, and provider data cannot guarantee that a contact is accurate or that a message will be delivered.
+        what_id_change: Require stronger revalidation and human review, and measure bounce and delivery outcomes before expanding use.
+        _status: draft_needs_confirmation
+    the_one_metric: Ran the pipeline at under $0.05 per lead versus a $300-per-month Apollo, Clay, and Smartlead stack.
+    proof_keywords:
+      - Python
+      - MCP
+      - LLM orchestration
+      - hiring managers
+      - alumni targeting
+      - REST APIs
+      - Tavily Search
+      - Vertex AI
+      - fallback architecture
+      - API rate limits
+      - SMTP validation
+      - NLP fallback
+      - Gmail API
+      - OAuth2
+      - personalized drafts
+      - parallel workers
+      - JSONL
+      - observability
+    retrieval_tags:
+      - outbound_prospecting
+      - persona_segmentation
+      - qualification_gates
+      - multi_provider_fallback
+      - rate_limit_resilience
+      - smtp_validation
+      - email_format_inference
+      - research_briefs
+      - embedding_proof_points
+      - gmail_oauth2
+      - parallel_workers
+      - jsonl_observability
+    reframe_ceiling:
+      - Frame as an independently built outreach automation pipeline for discovery, qualification, validation, personalized drafts, and draft scheduling.
+      - Do not claim provider partnerships, guaranteed contact accuracy, guaranteed deliverability, guaranteed uptime, or negotiated Gmail quotas.
+      - Do not claim LinkedIn automation or scraping beyond the stated research workflow.
+      - Do not claim automatic sending without review, production SaaS deployment, or production-grade recovery beyond the stated JSONL logging.
+      - Do not describe validation as bypassing security controls in a malicious or unauthorized way.
+    reconciliation:
+      note: "TODO: reconcile with current architecture"
+      detail: The ledger reflects an earlier provider-heavy iteration, while the owner reports a newer four-stage deterministic design; this brief does not treat the newer design as verified.
+      _status: draft_needs_confirmation
+    usage: default
+
+  - id: ecloud_extraction
+    title: Multilingual PCB Order Extraction Pipeline
+    track:
+      - technical
+    ledger_refs:
+      - ecloud_1
+      - ecloud_2
+      - ecloud_3
+      - ecloud_4
+      - ecloud_5
+    one_liner: Project-based PCB order-intake pipeline converting five mixed-format, multilingual inputs into 28+ structured fields with confidence, traceability, and human review.
+    user_and_problem: PCB order intake required operators to convert mixed-format, mixed-language technical specifications into structured production-system fields through slow manual entry.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I built the pipeline to shorten order entry while preserving field-level evidence and human review for uncertain extraction results.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Use structured prompting with per-field confidence scores and source traceability across five input formats and 28+ fields.
+        reason: Field-level evidence makes uncertain LLM extraction reviewable instead of treating model output as final.
+        tradeoff_accepted: Low-confidence or ambiguous fields still require human review.
+        _status: draft_needs_confirmation
+      - choice: Normalize Traditional Chinese, Simplified Chinese, English abbreviations, and industry shorthand into a canonical schema.
+        reason: Canonical mapping reduces ambiguity between customer documents and production-system values.
+        tradeoff_accepted: Terminology mappings and regex rules require maintenance as new variants appear.
+        _status: draft_needs_confirmation
+      - choice: Deploy the extraction pipeline as a FastAPI microservice integrated through REST APIs.
+        reason: A modular service fit the client's existing website workflow and engineering integration path.
+        tradeoff_accepted: The service boundary does not imply ownership of the website or broader production infrastructure.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: Unseen formats and terminology variants
+        why: New document layouts or shorthand can reduce extraction confidence and canonical mapping accuracy.
+        what_id_change: Expand format tests and terminology mappings, and route uncertain fields through explicit human review.
+        _status: draft_needs_confirmation
+    the_one_metric: Cut per-order processing time from 15 minutes to 30 seconds, a 97% reduction.
+    proof_keywords:
+      - document processing
+      - PCB
+      - structured data
+      - multilingual parsing
+      - Claude API
+      - LLM extraction
+      - structured prompting
+      - confidence scoring
+      - source traceability
+      - regex
+      - normalization
+      - Chinese-English
+      - terminology mapping
+      - FastAPI
+      - REST APIs
+      - human review
+      - processing time
+    retrieval_tags:
+      - document_extraction
+      - pcb_order_intake
+      - five_input_formats
+      - structured_prompting
+      - confidence_scoring
+      - source_traceability
+      - human_in_the_loop
+      - multilingual_normalization
+      - canonical_mapping
+      - fastapi
+      - rest_integration
+    reframe_ceiling:
+      - Frame as project-based workflow automation for PCB order intake, LLM extraction, normalization, human review, and API integration.
+      - Do not claim long-term employment, custom model training, guaranteed or universal extraction accuracy, or zero mapping errors in every case.
+      - Do not claim that all human review or every PCB order scenario was eliminated.
+      - Do not claim ownership of the client website, broader production infrastructure, or production manufacturing authority.
+      - Do not claim elimination of all production delays.
+    usage: default
+
+  - id: autismgpt_growth
+    title: AutismGPT Growth Systems
+    track:
+      - gtm
+    ledger_refs:
+      - autismgpt_1
+      - autismgpt_2
+      - autismgpt_3
+      - autismgpt_4
+    one_liner: GTM engineering across funnel tracking, customer research, lifecycle onboarding, and manual-before-automated outbound.
+    user_and_problem: Paid-user activation, churn expectations, fragmented funnel visibility, and untested outbound needed measured growth systems.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I built connected research, instrumentation, onboarding, and outbound workflows so growth decisions could use observed customer and funnel evidence.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Unify web, product, and revenue signals with GA4, a 14-event PostHog taxonomy, Stripe-to-Slack alerts, and a weekly funnel dashboard.
+        reason: A shared tracking layer made the funnel visible across acquisition, product use, and payment events.
+        tradeoff_accepted: The layer depends on limited product instrumentation and is not a full data warehouse or comprehensive BI system.
+        _status: draft_needs_confirmation
+      - choice: Interview historical users before defining the ICP, churn taxonomy, and messaging matrix.
+        reason: Verbatim customer evidence exposed the activation gap and the marketing-versus-legal expectation mismatch.
+        tradeoff_accepted: Eleven interviews cannot fully explain every churn outcome or establish legal conclusions.
+        _status: draft_needs_confirmation
+      - choice: Pair a Stripe-triggered founder onboarding call with a five-email lifecycle sequence keyed to in-product sessions.
+        reason: The workflow targeted the observed gap between payment and active product use.
+        tradeoff_accepted: The observed lift across three cohorts does not establish statistical causality.
+        _status: draft_needs_confirmation
+      - choice: Validate Clay and Instantly outbound through four weeks of manual sending to 120 SLPs and BCBAs before automation.
+        reason: Manual testing checked the audience, personalization, and trial response before scaling the workflow.
+        tradeoff_accepted: The test was bounded and does not establish large-scale sales ownership or recurring revenue.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: Generalizing cohort and interview findings
+        why: The activation result spans three cohorts, and the churn synthesis came from 11 of 15 historical users.
+        what_id_change: Continue cohort tracking and controlled testing before treating the observed relationships as causal or broadly stable.
+        _status: draft_needs_confirmation
+      - bottleneck: Instrumentation coverage
+        why: Funnel visibility depends on the quality and coverage of web, product, and revenue events.
+        what_id_change: Audit event completeness and data quality before adding more lifecycle or outbound automation.
+        _status: draft_needs_confirmation
+    the_one_metric: Increased paid-to-active conversion from 14% to 47% across 3 observed cohorts.
+    proof_keywords:
+      - Stripe
+      - activation
+      - conversion
+      - lifecycle email
+      - onboarding
+      - product analytics
+      - customer discovery
+      - ICP
+      - churn analysis
+      - messaging
+      - user interviews
+      - GA4
+      - PostHog
+      - Slack
+      - dashboard
+      - funnel analytics
+      - Clay
+      - Instantly
+      - LLM personalization
+      - outbound
+    retrieval_tags:
+      - gtm_engineering
+      - paid_activation
+      - lifecycle_onboarding
+      - customer_interviews
+      - icp_research
+      - churn_taxonomy
+      - messaging_matrix
+      - ga4
+      - posthog_event_taxonomy
+      - stripe_slack_alerts
+      - funnel_dashboard
+      - manual_first_outbound
+      - clay
+      - instantly
+    reframe_ceiling:
+      - Frame as contract growth engineering, funnel analytics, customer research, lifecycle activation, and founder-facing growth execution.
+      - Do not claim full-time employment, sole product ownership, sole company-strategy ownership, paid media management, or large-scale sales ownership.
+      - Do not claim statistical causality from the observed cohort lift or that interviews alone fully explain all churn.
+      - Do not claim legal or clinical expertise, legal conclusions, recurring revenue closed, a full data warehouse, or comprehensive BI ownership.
+    usage: default
+
+  - id: marketplace_roi
+    title: Marketplace Economics and Logistics ROI Analysis
+    track:
+      - analytical
+    ledger_refs:
+      - marketplace_1
+      - marketplace_2
+      - marketplace_3
+      - marketplace_4
+    one_liner: Personal analysis of 100K+ public Olist orders linking route risk, customer behavior, and simulated logistics ROI.
+    user_and_problem: The public Olist dataset supported a personal analysis of structural route-delay risk and the scenario economics of targeted logistics or seller-quality interventions.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I built the analysis to connect delivery performance with reviews, repeat demand, customer value, and investment scenarios in one decision model.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Model route risk with seller-state and customer-state interactions plus freight, product, and seasonality features.
+        reason: Route-level features expose structurally high-risk shipping corridors for targeted scenario analysis.
+        tradeoff_accepted: Public order data cannot establish every operational cause behind a corridor's performance.
+        _status: draft_needs_confirmation
+      - choice: Estimate delay-to-review effects with ordered logit and test retention and CLV results with BG/NBD and Gamma-Gamma robustness checks.
+        reason: Separate behavior and value models connect delivery delay to reviews, repeat demand, and customer lifetime value.
+        tradeoff_accepted: The observational analysis quantifies associations rather than proving causal effects.
+        _status: draft_needs_confirmation
+      - choice: Simulate delay reduction on the worst 20% of routes and translate scenarios into 24-month discounted NPV and ROI.
+        reason: Scenario modeling compares targeted logistics and seller-quality interventions in financial terms.
+        tradeoff_accepted: Simulated returns, heatmaps, and dashboards are decision support, not realized savings.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: Public observational data
+        why: The dataset does not provide private operating context or experimental evidence for causal implementation decisions.
+        what_id_change: Validate assumptions with operational data or controlled tests before recommending real-world deployment.
+        _status: draft_needs_confirmation
+    the_one_metric: Modeled 100K+ public Olist e-commerce orders.
+    proof_keywords:
+      - marketplace economics
+      - Olist
+      - CLV
+      - NPV
+      - logistics investment
+      - seller quality
+      - route risk model
+      - shipping corridors
+      - seasonality
+      - freight
+      - ordered logit
+      - BG/NBD
+      - Gamma-Gamma
+      - retention
+      - repeat demand
+      - scenario simulation
+      - ROI
+      - route heatmaps
+      - dashboards
+    retrieval_tags:
+      - public_olist_dataset
+      - marketplace_economics
+      - route_risk
+      - shipping_corridors
+      - ordered_logit
+      - bgnbd
+      - gamma_gamma
+      - retention_modeling
+      - customer_lifetime_value
+      - scenario_npv
+      - scenario_roi
+      - worst_20_percent_routes
+    reframe_ceiling:
+      - Frame as a personal, independent marketplace analytics and ROI-modeling project using public Olist data.
+      - Do not claim private Olist access, access to company systems, operational implementation, or adoption by Olist.
+      - Do not claim causal certainty, proven operational results, or realized savings from simulated interventions.
+    usage: default
+
+  - id: ant_risk_analysis
+    title: Risk Operations Analysis and Investigation
+    track:
+      - analytical
+    ledger_refs:
+      - ant_2
+      - ant_3
+    one_liner: Analytical risk-operations work using Excel reconciliation, root-cause analysis, product messaging, and link analysis to reduce rework and investigate coordinated abuse.
+    user_and_problem: Risk operations faced avoidable resubmission rework and coordinated merchant abuse that required separate reconciliation and link-analysis investigations.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I used analytical investigation to isolate workflow causes and shared-attribute abuse patterns, then translated findings into product feedback and risk actions.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Reconcile resubmissions in Excel with composite keys, XLOOKUP, and pivot tables.
+        reason: Record-level comparison separated unchanged resubmissions from cases with meaningful field changes.
+        tradeoff_accepted: Spreadsheet reconciliation depends on stable keys and careful manual quality control.
+        _status: draft_needs_confirmation
+      - choice: Convert the root-cause findings into granular rejection messaging with Product.
+        reason: The analysis found that 70% of resubmissions had no field changes and 57% were website-related.
+        tradeoff_accepted: The intervention addressed observed messaging and workflow issues without implying ownership of the product roadmap.
+        _status: draft_needs_confirmation
+      - choice: Use link analysis on shared registration addresses and referral patterns to investigate coordinated merchant abuse.
+        reason: Shared attributes exposed click-farming and Sybil-abuse patterns across historical applications.
+        tradeoff_accepted: Link signals support investigation and case action but are not a fraud model or sole enforcement basis.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: Spreadsheet reconciliation at higher case volume
+        why: Composite-key matching and manual review become harder to govern as the number and variety of records increase.
+        what_id_change: Move the reconciliation logic into a repeatable, validated workflow with explicit data-quality checks.
+        _status: draft_needs_confirmation
+      - bottleneck: False positives in shared-attribute link analysis
+        why: A shared address or referral pattern can indicate coordination without proving abuse by itself.
+        what_id_change: Require corroborating evidence and documented case review before enforcement decisions.
+        _status: draft_needs_confirmation
+    the_one_metric: Reduced rework from 50% to 30% and weekly support escalations from 300+ to 200.
+    proof_keywords:
+      - Excel
+      - XLOOKUP
+      - pivot tables
+      - root cause analysis
+      - rework reduction
+      - support escalations
+      - risk analysis
+      - link analysis
+      - click-farming
+      - Sybil abuse
+      - merchant risk
+      - account freezes
+    retrieval_tags:
+      - risk_operations
+      - excel_reconciliation
+      - composite_keys
+      - xlookup
+      - pivot_tables
+      - root_cause_analysis
+      - rejection_messaging
+      - rework_reduction
+      - support_escalations
+      - link_analysis
+      - coordinated_abuse
+      - merchant_risk
+    reframe_ceiling:
+      - Frame as risk-operations analysis, Excel reconciliation, root-cause work, product feedback, and merchant-abuse investigation support.
+      - Do not frame this as a software build or claim software ownership, internal screening-software ownership, or fraud-model development.
+      - Do not claim final policy ownership, full product-roadmap ownership, executive regulatory authority, or single-handed enforcement authority.
+      - Do not claim that all escalations were eliminated or that link signals alone determined case outcomes.
+    usage: default
