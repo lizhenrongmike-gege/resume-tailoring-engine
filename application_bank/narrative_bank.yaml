@@ -75,7 +75,7 @@ project_briefs:
     reframe_ceiling:
       - Frame as an independently built resume-tailoring and workflow-automation tool.
       - Do not claim commercial adoption, commercial product status, enterprise deployment, or production deployment at scale.
-      - Do not claim official compatibility or certification from coding-agent vendors.
+      - Do not claim official compatibility with coding-agent vendors or any third-party certification.
       - Do not claim universal environment support, external ATS certification, universal ATS compatibility, or guaranteed parsing on untested proprietary systems.
       - Do not claim benchmarked token-cost savings without measured values.
       - Do not claim multi-user authentication or established multi-user operation.
@@ -320,7 +320,7 @@ project_briefs:
       - instantly
     reframe_ceiling:
       - Frame as contract growth engineering, funnel analytics, customer research, lifecycle activation, and founder-facing growth execution.
-      - Do not claim full-time employment, sole product ownership, sole company-strategy ownership, paid media management, or large-scale sales ownership.
+      - Do not claim full-time employment, sole product ownership, company-strategy ownership, paid media management, or large-scale sales ownership.
       - Do not claim statistical causality from the observed cohort lift or that interviews alone fully explain all churn.
       - Do not claim legal or clinical expertise, legal conclusions, recurring revenue closed, a full data warehouse, or comprehensive BI ownership.
     usage: default
@@ -460,7 +460,7 @@ project_briefs:
       - merchant_risk
     reframe_ceiling:
       - Frame as risk-operations analysis, Excel reconciliation, root-cause work, product feedback, and merchant-abuse investigation support.
-      - Do not frame this as a software build or claim software ownership, internal screening-software ownership, or fraud-model development.
+      - Do not frame this as a software build or claim software ownership, internal screening-software ownership, or model development.
       - Do not claim final policy ownership, full product-roadmap ownership, executive regulatory authority, or single-handed enforcement authority.
       - Do not claim that all escalations were eliminated or that link signals alone determined case outcomes.
     usage: default
