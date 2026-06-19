@@ -24,7 +24,7 @@ archetypes:
       - 2-3 architecture_decisions (choice + reason + tradeoff_accepted)
       - 1-2 scale_failure_modes (bottleneck + what_id_change)
     pull_from: narrative_bank.project_briefs[selected]
-    select_by: retrieval_tags overlap with JD
+    select_by: track filter, then retrieval_tags overlap with JD
   - id: ai_coding_workflow
     triggers:
       - Cursor
@@ -66,6 +66,7 @@ archetypes:
       - 100
     skeleton:
       - ownership_statement
-      - why_company (tailored)
+      - trajectory (if asked)
+      - why_company_template (tailored)
       - availability (if asked)
     pull_from: motivation_blocks.motivation
