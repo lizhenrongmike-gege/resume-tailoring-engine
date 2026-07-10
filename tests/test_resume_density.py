@@ -103,7 +103,40 @@ def test_analyze_bullet_density_flags_short_single_line_dominance():
     assert density["passes_short_bullet_ratio"] is False
 
 
-def test_build_report_identifies_short_bullets_as_primary_issue():
+def test_build_report_passes_full_page_even_with_short_bullets():
+    # A geometrically full page must PASS regardless of bullet word length.
+    # Short scan-anchor bullets are not a defect once the page renders full.
+    page_metrics = {
+        "visual_rows": 58,
+        "bottom_whitespace_inches": 0.55,
+        "extra_whitespace_inches": 0.0,
+        "approx_rows_to_add": 0,
+    }
+    bullet_density = {
+        "total_bullets": 18,
+        "average_words": 15.0,
+        "short_bullet_count": 12,
+        "short_bullet_ratio": 0.67,
+        "passes_average_words": False,
+        "passes_short_bullet_ratio": False,
+    }
+
+    report = check_resume_density.build_report(
+        pdf_path="resume.pdf",
+        pages=1,
+        page_metrics=page_metrics,
+        bullet_density=bullet_density,
+    )
+
+    assert report["status"] == "PASS"
+    assert report["primary_issue"] == "none"
+    # never recommend padding existing bullets
+    assert "expand_existing_bullets" not in report["recommended_actions"]
+
+
+def test_build_report_flags_rendered_underfill_when_geometry_sparse():
+    # Geometrically sparse page with plenty of bullets -> add distinct content,
+    # not padding. The old "single_line_bullets_dominant" issue is gone.
     page_metrics = {
         "visual_rows": 50,
         "bottom_whitespace_inches": 2.0,
@@ -127,9 +160,9 @@ def test_build_report_identifies_short_bullets_as_primary_issue():
     )
 
     assert report["status"] == "FAIL"
-    assert report["primary_issue"] == "single_line_bullets_dominant"
-    assert "expand_existing_bullets" in report["recommended_actions"]
-    assert "add_more_bullets_first" not in report["recommended_actions"]
+    assert report["primary_issue"] == "rendered_underfill"
+    assert "expand_existing_bullets" not in report["recommended_actions"]
+    assert "do_not_pad_or_repeat_phrases" in report["recommended_actions"]
     assert report["remaining_capacity"]["extra_whitespace_inches"] == 0.75
 
 

@@ -58,6 +58,9 @@ briefing context; they are not final tailoring decisions.
 V2 artifact policy:
 
 - Create a standalone generator script for each resume.
+- Render every generator through `scripts/resume_template.js`. In this worktree
+  that module delegates to the root-level `scripts/resume_template.js`, so batch
+  output uses the same formatting as the main workspace.
 - Create the `.docx` output and `.pdf` output when conversion is available.
 - Create a compact decision log for each job:
   `output/runs/{batch_id}/jobs/{slug}/decision_log.yaml`.

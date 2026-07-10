@@ -153,7 +153,7 @@ def extract_bullets_from_generator(script_path):
     """Extract bullet strings from generated resume scripts."""
     text = Path(script_path).read_text(encoding="utf-8")
     bullets = []
-    array_pattern = re.compile(r"bullets\s*:\s*\[(.*?)\]", re.DOTALL)
+    array_pattern = re.compile(r'"?bullets"?\s*:\s*\[(.*?)\]', re.DOTALL)
     string_pattern = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
     for array_match in array_pattern.finditer(text):
@@ -200,45 +200,33 @@ def passes_pdf_density(page_metrics, min_visual_rows, max_bottom_whitespace_inch
 
 
 def choose_primary_issue(pages, page_metrics, bullet_density):
-    """Classify the most likely reason a resume is visually sparse."""
+    """Classify why a resume is visually sparse, using rendered geometry only.
+
+    Bullet word length is intentionally NOT a signal here. Enforcing a minimum
+    bullet length made the agent pad bullets with repeated filler to clear the
+    gate, so fill is judged purely by what renders on the page.
+    """
     if pages != 1:
         return "page_count_not_one"
 
-    if not bullet_density:
-        if page_metrics["bottom_whitespace_inches"] > DEFAULT_MAX_BOTTOM_WHITESPACE_INCHES:
-            return "rendered_underfill"
-        return "none"
-
-    many_short_bullets = (
-        not bullet_density["passes_average_words"]
-        or not bullet_density["passes_short_bullet_ratio"]
-    )
-    low_bullet_count = bullet_density["total_bullets"] < MIN_BULLETS_FOR_FULL_PAGE
     rendered_sparse = (
         page_metrics["visual_rows"] < DEFAULT_MIN_VISUAL_ROWS
         or page_metrics["bottom_whitespace_inches"] > DEFAULT_MAX_BOTTOM_WHITESPACE_INCHES
     )
+    if not rendered_sparse:
+        return "none"
 
-    if rendered_sparse and many_short_bullets and not low_bullet_count:
-        return "single_line_bullets_dominant"
-    if rendered_sparse and low_bullet_count:
+    if bullet_density and bullet_density["total_bullets"] < MIN_BULLETS_FOR_FULL_PAGE:
         return "insufficient_selected_content"
-    if rendered_sparse:
-        return "rendered_underfill"
-    if many_short_bullets:
-        return "bullet_density_weak"
-    return "none"
+    return "rendered_underfill"
 
 
 def recommendations_for_issue(issue):
-    """Map primary issue to deterministic next actions for the agent."""
-    if issue == "single_line_bullets_dominant":
-        return [
-            "expand_existing_bullets",
-            "target_22_to_32_words_per_bullet",
-            "add_method_context_and_distinct_outcome",
-            "avoid_add_more_bullets_first",
-        ]
+    """Map primary issue to deterministic next actions for the agent.
+
+    Sparse pages are fixed by adding real content (another item or a distinct
+    truthful achievement), never by lengthening or repeating existing bullets.
+    """
     if issue == "insufficient_selected_content":
         return [
             "promote_or_add_relevant_content",
@@ -248,13 +236,9 @@ def recommendations_for_issue(issue):
     if issue == "rendered_underfill":
         return [
             "inspect_rendered_pdf",
-            "expand_high_relevance_content",
+            "add_another_high_relevance_item_or_distinct_achievement",
+            "do_not_pad_or_repeat_phrases",
             "rerun_density_check",
-        ]
-    if issue == "bullet_density_weak":
-        return [
-            "rewrite_short_bullets_before_pdf_regeneration",
-            "target_22_to_32_words_per_bullet",
         ]
     if issue == "page_count_not_one":
         return [
@@ -272,19 +256,18 @@ def build_report(
     min_visual_rows=DEFAULT_MIN_VISUAL_ROWS,
     max_bottom_whitespace_inches=DEFAULT_MAX_BOTTOM_WHITESPACE_INCHES,
 ):
-    """Build a JSON-serializable density report."""
+    """Build a JSON-serializable density report.
+
+    The pass/fail gate is rendered geometry only (page count, visual rows,
+    bottom whitespace). Bullet word-length stats are still reported, but only
+    as information — they do not affect ``status``.
+    """
     pdf_density_pass = passes_pdf_density(
         page_metrics,
         min_visual_rows,
         max_bottom_whitespace_inches,
     )
-    bullet_density_pass = True
-    if bullet_density:
-        bullet_density_pass = (
-            bullet_density["passes_average_words"]
-            and bullet_density["passes_short_bullet_ratio"]
-        )
-    status = "PASS" if pages == 1 and pdf_density_pass and bullet_density_pass else "FAIL"
+    status = "PASS" if pages == 1 and pdf_density_pass else "FAIL"
     primary_issue = choose_primary_issue(pages, page_metrics, bullet_density)
 
     return {
@@ -295,12 +278,10 @@ def build_report(
             "required_pages": 1,
             "min_visual_rows": min_visual_rows,
             "max_bottom_whitespace_inches": max_bottom_whitespace_inches,
-            "min_average_bullet_words": DEFAULT_MIN_AVERAGE_BULLET_WORDS,
-            "short_bullet_words": DEFAULT_SHORT_BULLET_WORDS,
-            "max_short_bullet_ratio": DEFAULT_MAX_SHORT_BULLET_RATIO,
         },
         "page_metrics": page_metrics,
         "bullet_density": bullet_density,
+        "bullet_density_is_informational": True,
         "remaining_capacity": {
             "extra_whitespace_inches": page_metrics["extra_whitespace_inches"],
             "approx_rows_to_add": page_metrics["approx_rows_to_add"],

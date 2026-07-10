@@ -87,8 +87,8 @@ def fail_report(pdf_path):
     report.update(
         {
             "status": "FAIL",
-            "primary_issue": "single_line_bullets_dominant",
-            "recommended_actions": ["expand_existing_bullets"],
+            "primary_issue": "rendered_underfill",
+            "recommended_actions": ["add_another_high_relevance_item_or_distinct_achievement"],
         },
     )
     report["page_metrics"]["visual_rows"] = 51
@@ -165,7 +165,7 @@ def test_finalize_pod_writes_repair_queue_for_missing_artifacts_and_density_fail
     assert repair_queue["status"] == "NEEDS_REPAIR"
     assert [repair["slug"] for repair in repair_queue["repairs"]] == ["missing", "sparse"]
     assert repair_queue["repairs"][0]["primary_issue"] == "missing_docx"
-    assert repair_queue["repairs"][1]["primary_issue"] == "single_line_bullets_dominant"
+    assert repair_queue["repairs"][1]["primary_issue"] == "rendered_underfill"
 
     pod_status = yaml.safe_load((run_dir / "pod_status.yaml").read_text())
     assert pod_status["pods"]["pod_01"]["status"] == "NEEDS_REPAIR"
@@ -176,4 +176,4 @@ def test_finalize_pod_writes_repair_queue_for_missing_artifacts_and_density_fail
     assert missing_log["status"] == "NEEDS_REPAIR"
     assert missing_log["density"]["primary_issue"] == "missing_docx"
     assert sparse_log["status"] == "NEEDS_REPAIR"
-    assert sparse_log["density"]["primary_issue"] == "single_line_bullets_dominant"
+    assert sparse_log["density"]["primary_issue"] == "rendered_underfill"

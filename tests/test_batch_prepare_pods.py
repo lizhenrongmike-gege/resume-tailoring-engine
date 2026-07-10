@@ -83,11 +83,16 @@ def test_prepare_pods_creates_run_manifest_packets_and_prompts(tmp_path):
     assert "Routing packets are operational files, not JD advice" in pod_1
     assert "Do not use packet contents as keyword, requirement, gap, or experience-selection guidance" in pod_1
     assert "Read the full JD yourself" in pod_1
+    assert "output/keywords/jd_keywords_{slug}.yaml" in pod_1
+    assert "keyword allocation table" in pod_1
     assert "Do not create `output/scripts/_batch_resume_content" in pod_1
     assert "Reset context between jobs" in pod_1
     assert "scripts/check_resume_density.py" in pod_1
-    assert "single-line bullets" in pod_1
+    assert "Short scan-anchor bullets are fine" in pod_1
+    assert "never by padding or repeating phrases" in pod_1
     assert "Use the canonical header from `SKILL.md` exactly" in pod_1
+    assert "Use `scripts/resume_template.js` for rendering" in pod_1
+    assert "delegates to the root-level formatter" in pod_1
     assert "Complete one job end-to-end before opening the next job" in pod_1
     assert "Controller owns authoritative PDF conversion and density verification" in pod_1
     assert "Do not wait until the whole pod is analyzed before writing artifacts" in pod_1
