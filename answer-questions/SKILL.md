@@ -64,7 +64,7 @@ When a question needs a project (Tier 2 / Fallback), pick by reasoning about fit
 
 - **Read the JD / title on its merits.** Titles like "AI Innovation Associate" or "Forward-Deployed Engineer" will not fit neat buckets — judge what the role actually values.
 - **Rank candidates by:** (a) overlap between the brief's `retrieval_tags` / `proof_keywords` and the JD's requirements and keywords; (b) `track` as a soft signal only; (c) how strongly `the_one_metric` proves what the role rewards.
-- **Prefer the project that best proves the role's core need** — e.g. an agent-building role → the autonomous LangGraph agent (`cilo_agent`); a GTM role → the outreach pipeline (`networking_pipeline`) or growth systems (`autismgpt_growth`); an analytical role → `marketplace_roi` or `ant_risk_analysis`; an AI-tooling / full-stack role → `resume_engine` or `ecloud_extraction`.
+- **Prefer the project that best proves the role's core need** — e.g. an agent-building role → the autonomous LangGraph agent (`cilo_agent`); a GTM role → the AI cold-email engine (`cold_email_engine`) or growth systems (`autismgpt_growth`); an analytical role → `marketplace_roi` or `ant_risk_analysis`; an AI-tooling / full-stack role → `resume_engine` or `ecloud_extraction`.
 - **Vary evidence across the application.** When several questions want projects, do not reuse the same project for all of them.
 - If two projects fit equally, pick the one with the stronger quantified `the_one_metric`.
 

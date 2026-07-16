@@ -75,14 +75,15 @@ they must not be presented as observed Results unless confirmed.
 
 ### Briefs Populated
 
+- `cilo_agent` - **Autonomous Influencer Outreach and Booking Agent**; track:
+  `ai_engineer`; ledger refs: `cilo_1`, `cilo_2`, `cilo_3`, `cilo_4`.
 - `resume_engine` - **Agent-Agnostic Resume Tailoring Engine**; track:
   `ai_engineer`; ledger refs: `agentagnostic_1`, `agentagnostic_2`,
-  `agentagnostic_3`, `agentagnostic_4`, `agentagnostic_5`,
-  `agentagnostic_6`.
-- `networking_pipeline` - **AI-Powered Networking and Outreach Automation
-  Pipeline**; tracks: `ai_engineer`, `gtm`; ledger refs: `aipowered_1`,
-  `aipowered_2`, `aipowered_3`, `aipowered_4`, `aipowered_5`,
-  `aipowered_6`.
+  `agentagnostic_3`, `agentagnostic_4`.
+- `cold_email_engine` - **AI Cold-Email Campaign Engine — Multi-Source Outbound
+  & Personalization System**; tracks: `ai_engineer`, `gtm`; ledger refs:
+  `coldemail_1`, `coldemail_2`, `coldemail_3`, `coldemail_4`, `coldemail_5`,
+  `coldemail_6`.
 - `ecloud_extraction` - **Multilingual PCB Order Extraction Pipeline**; track:
   `ai_engineer`; ledger refs: `ecloud_1`, `ecloud_2`, `ecloud_3`, `ecloud_4`,
   `ecloud_5`.
@@ -120,11 +121,9 @@ requires human resolution, and genuine technical agent work remains unconfirmed
 per the handoff. No brief was created, no source was edited, and do not use a
 NuOnc narrative until the discrepancy is resolved.
 
-**B. `networking_pipeline` current-architecture mismatch:** The ledger reflects
-an earlier provider-heavy iteration, while the owner reports a newer four-stage
-deterministic architecture. TODO: reconcile with the current architecture. The
-brief remains bounded to ledger facts; the newer architecture is unverified,
-and source files remain unchanged.
+**B. `cold_email_engine` architecture (RESOLVED):** The ledger now reflects the
+owner's four-stage deterministic design (`coldemail_1`–`coldemail_6`), and the
+brief — renamed from `networking_pipeline` — is grounded in it. No mismatch remains.
 
 ### Explicit Exclusion
 

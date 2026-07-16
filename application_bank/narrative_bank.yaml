@@ -88,184 +88,163 @@ project_briefs:
       - agentagnostic_2
       - agentagnostic_3
       - agentagnostic_4
-      - agentagnostic_5
-      - agentagnostic_6
-    one_liner: Independent resume-tailoring engine with zero-LLM discovery, persistent YAML state, and deterministic DOCX generation for submission-ready application workflows.
-    user_and_problem: Job-application workflows span discovery, relevance filtering, tailoring, and reliable document generation; repeated resume parsing and formatting drift add cost and inconsistency.
+    link: https://github.com/lizhenrongmike-gege/resume-tailoring-engine
+    one_liner: Self-operated, agent-agnostic engine that turns job descriptions into ATS-parseable one-page resumes through deterministic Word-XML generation, persistent agent memory, and a pod-based batch pipeline with automated quality gates.
+    user_and_problem: Tailoring resumes per job is slow and error-prone, and LLM-formatted documents drift off one page and out of ATS-parseable structure; the workflow also spans discovery, tailoring, and reliable document generation.
     user_and_problem_status: draft_needs_confirmation
-    why_i_built_it: I built it to connect those steps in one independent tool that can run inside modern coding agents without vendor lock-in.
+    why_i_built_it: I built one self-operated engine that keeps document generation deterministic and reuses verified career facts as agent memory, so tailoring scales without formatting drift or repeated re-parsing.
     why_i_built_it_status: draft_needs_confirmation
     architecture_decisions:
-      - choice: Store verified career facts in a persistent YAML career ledger.
-        reason: Reusing structured state reduces repeated resume parsing and context-window load across tailoring sessions.
-        tradeoff_accepted: The ledger must stay structured and current before it can be trusted as long-term agent memory.
+      - choice: Generate .docx by composing Word's underlying XML directly (docx-js) instead of using LLM-formatted output.
+        reason: Deterministic rendering produces ATS-parseable, one-page resumes at volume without model-driven formatting variance.
+        tradeoff_accepted: Word XML and template behavior need explicit implementation and PDF round-trip verification.
         _status: draft_needs_confirmation
-      - choice: Use direct ATS sources, search fallback, and aggregator backup for zero-LLM discovery, followed by deterministic filtering.
-        reason: The tiers keep discovery model-free while compressing 1,400+ daily postings into 6 high-precision matches.
-        tradeoff_accepted: Source connectors and filter rules require maintenance as boards, URLs, and job language change.
+      - choice: Store verified career facts in a persistent YAML ledger used as the agent's long-term memory.
+        reason: Reusing structured state cuts repeated context load and raw-resume re-parsing across multi-turn tailoring sessions.
+        tradeoff_accepted: The ledger must stay structured and current to be trusted as memory.
         _status: draft_needs_confirmation
-      - choice: Generate DOCX files through deterministic templates and direct Word XML composition.
-        reason: Model-independent rendering avoids formatting drift and supports ATS-parseable output.
-        tradeoff_accepted: Word XML and template behavior require more explicit implementation and compatibility testing.
+      - choice: Fan job descriptions out to parallel worker pods (3-5 resumes each) and gate every output through a deterministic density check on rendered PDF geometry, routing failures to an automated repair queue.
+        reason: Deterministic, self-correcting quality control replaces per-resume human review and is covered by a CI-gated test suite.
+        tradeoff_accepted: Pod orchestration and density gating add engineering overhead versus a single-pass generator.
         _status: draft_needs_confirmation
-      - choice: Add JobCapture with a Chrome extension, FastAPI and SQLite backend, and React dashboard.
-        reason: One-click JD capture removes manual copy-paste and feeds a tracked queue into the batch tailoring flow.
-        tradeoff_accepted: The full-stack path adds components without establishing production-scale deployment or multi-user authentication.
+      - choice: Wrap the engine in a full-stack capture-to-submission interface (Chrome MV3 extension, FastAPI + SQLite, Vite + React dashboard).
+        reason: One-click JD capture collapses manual research into a tracked queue that feeds the tailoring pipeline.
+        tradeoff_accepted: The full-stack path adds components without production-scale deployment or multi-user auth.
         _status: draft_needs_confirmation
     scale_failure_modes:
-      - bottleneck: ATS source and filter drift
-        why: Board migrations, URL changes, and changing job language can reduce discovery coverage or match precision.
-        what_id_change: Expand source health checks, migration detection, and measured filter recalibration before increasing scan volume.
+      - bottleneck: Deterministic gates vs. new document/JD variety
+        why: New layouts or edge-case content can slip past density/quality gates or need template updates.
+        what_id_change: Expand the gate test suite and template coverage before increasing batch volume.
         _status: draft_needs_confirmation
-      - bottleneck: Shared state and queue behavior at multi-user scale
-        why: The verified design uses YAML and SQLite and does not establish concurrent multi-user operation.
-        what_id_change: Introduce authenticated user boundaries, transactional state, and concurrency controls before supporting multiple users.
+      - bottleneck: Single-user state and queue behavior
+        why: The design uses YAML state and SQLite and does not establish concurrent multi-user operation.
+        what_id_change: Add authenticated boundaries and transactional state before supporting multiple users.
         _status: draft_needs_confirmation
-    the_one_metric: Compressed 1,400+ daily postings to 6 high-precision matches with zero LLM discovery cost.
+    the_one_metric: Generated 300+ tailored, ATS-parseable resumes at 100% one-page fidelity with zero formatting drift, cutting ~150 hours of manual tailoring.
     proof_keywords:
       - resume tailoring
-      - DOCX generation
-      - Word XML
-      - agent-agnostic
-      - YAML
-      - career ledger
-      - state management
-      - context window
-      - docx-js
-      - ATS-compatible
       - deterministic rendering
+      - Word XML
+      - docx-js
+      - ATS-parseable
+      - YAML state
+      - agent memory
+      - multi-agent orchestration
+      - parallel worker pods
+      - deterministic density gate
+      - repair queue
+      - pytest
+      - GitHub Actions CI
       - Chrome extension
       - FastAPI
       - React
       - SQLite
-      - REST API
     retrieval_tags:
       - ai_engineering
+      - agent_orchestration
       - workflow_automation
       - full_stack
-      - agent_orchestration
-      - state_management
+      - deterministic_evaluation
       - document_generation
-      - cost_optimization
-      - resume_tailoring
-      - agent_agnostic
-      - persistent_yaml_state
-      - career_ledger
-      - zero_llm_discovery
-      - ats_connectors
-      - deterministic_docx
       - word_xml
-      - job_capture
+      - docx_js
+      - persistent_yaml_state
+      - agent_memory
+      - parallel_worker_pods
+      - density_gating
+      - repair_queue
+      - ci_gated_tests
+      - chrome_extension
       - fastapi
       - react
       - sqlite
-    reframe_ceiling: >-
-      Frame as an independently built resume-tailoring and workflow-automation tool.
-      Do not claim commercial adoption, commercial product status, enterprise
-      deployment, or production deployment at scale. Do not claim official
-      compatibility with coding-agent vendors or any third-party certification. Do
-      not claim universal environment support, external ATS certification, universal
-      ATS compatibility, or guaranteed parsing on untested proprietary systems. Do
-      not claim benchmarked token-cost savings without measured values. Do not claim
-      multi-user authentication or established multi-user operation.
+    reframe_ceiling: Frame as an independently built, self-operated resume-tailoring and workflow-automation engine with production-grade practices (deterministic generation, agent memory, batch orchestration, automated tests, CI). Efficiency and volume figures come from personal use. Do not claim commercial product adoption, multi-user deployment, third-party certification, or universal ATS compatibility across every vendor.
     usage: default
 
-  - id: networking_pipeline
-    title: AI-Powered Networking and Outreach Automation Pipeline
+  - id: cold_email_engine
+    title: AI Cold-Email Campaign Engine — Multi-Source Outbound & Personalization System
     track:
       - ai_engineer
       - gtm
     ledger_refs:
-      - aipowered_1
-      - aipowered_2
-      - aipowered_3
-      - aipowered_4
-      - aipowered_5
-      - aipowered_6
-    one_liner: Independent outbound prospecting pipeline for lead research, qualification, validation, personalized draft creation, Gmail integration, and funnel observability.
-    user_and_problem: A manual prospect-by-prospect workflow made hiring-manager and alumni research, qualification, contact validation, and personalized drafting expensive and slow.
+      - coldemail_1
+      - coldemail_2
+      - coldemail_3
+      - coldemail_4
+      - coldemail_5
+      - coldemail_6
+    link: https://github.com/lizhenrongmike-gege/ai-cold-email-campaign-kit
+    one_liner: Self-operated, four-stage AI outbound engine — source-agnostic signal ingestion, deterministic-plus-LLM ICP qualification, multi-provider enrichment/deliverability, and grounded 1:1 personalization — running a recurring weekly campaign at near-zero cost.
+    user_and_problem: Running real outbound means sourcing buyer signals, qualifying an ICP, resolving verified contacts, and personalizing every message — work that is slow and expensive by hand, and costs ~$300/month on a commercial Apollo + Clay + Smartlead stack.
     user_and_problem_status: draft_needs_confirmation
-    why_i_built_it: I built the pipeline to replace a costly outreach stack while keeping qualification, validation, personalization, and audit visibility in one workflow.
+    why_i_built_it: I built one deterministic-first pipeline that keeps sourcing, qualification, enrichment, and personalization extensible and observable, so a solo operator can run SDR-desk-level outbound at near-zero cost with a human-review guardrail.
     why_i_built_it_status: draft_needs_confirmation
     architecture_decisions:
-      - choice: Segment prospects into five personas and apply three qualification gates after enrichment.
-        reason: Domain reconciliation, seniority signals, and alumni overlap reduce false positives before personalization spend.
-        tradeoff_accepted: Curated high-trust accounts need a bypass, and the rules require review as targeting changes.
+      - choice: Ingest signals through a source-agnostic adapter registry (Ashby, Greenhouse, Lever, YC via free public APIs) with concurrent fetch and an append-only dedupe/seen-store.
+        reason: A single-adapter contract makes new sources cheap to add and keeps daily runs idempotent across a ~3,000-company universe.
+        tradeoff_accepted: Public ATS APIs cover a bounded universe and require adapter maintenance as sources change.
         _status: draft_needs_confirmation
-      - choice: Route across four search backends and three enrichment providers with circuit-breaker fallback.
-        reason: Provider diversity kept the earlier pipeline running when APIs were rate-limited or unavailable.
-        tradeoff_accepted: More providers increase integration maintenance and do not guarantee uptime or contact accuracy.
+      - choice: Qualify with a two-layer pipeline — deterministic gates (seniority, experience-floor, recency, location) plus an LLM anchor-classification layer.
+        reason: Compressing 1,000+ daily signals into a high-precision target list concentrates enrichment and personalization spend on real prospects.
+        tradeoff_accepted: Deterministic gates plus LLM classification are not perfect precision and still need human final selection.
         _status: draft_needs_confirmation
-      - choice: Combine SMTP validation with NLP email-format inference and cache verified domain patterns.
-        reason: The fallback lowers validation cost when direct verification is limited.
-        tradeoff_accepted: Catch-all domains and inferred formats still require caution and cannot guarantee deliverability.
+      - choice: Resolve contacts through a multi-provider enrichment and deliverability layer (Apollo enrichment, SMTP/format validation, circuit-breaker fallback).
+        reason: Provider diversity and email validation sustain 95%+ pipeline completion under rate-limited APIs.
+        tradeoff_accepted: Enrichment cannot guarantee contact accuracy or deliverability, and catch-all domains still need caution.
         _status: draft_needs_confirmation
-      - choice: Ground personalization in recipient research briefs and embedding-matched ledger proof points, then integrate Gmail through OAuth2, parallel workers, and JSONL logs.
-        reason: This supports recipient-specific drafts, batch preparation, and stage-level observability.
-        tradeoff_accepted: Gmail quotas and review requirements limit unattended scale; JSONL logging provides observability and an audit trail, not robust recovery or checkpointing.
+      - choice: Personalize with a two-tier LLM engine grounded in per-recipient research briefs and embedding-matched proof points from a structured YAML profile, gated by draft-first review.
+        reason: Retrieval-grounded personalization produces 1:1 copy at scale instead of templated blasts, with a human check before anything sends.
+        tradeoff_accepted: Grounded drafting adds per-recipient assembly cost and keeps a human in the loop before send.
         _status: draft_needs_confirmation
     scale_failure_modes:
-      - bottleneck: Provider and Gmail rate limits
-        why: Higher lead volume increases pressure on search, enrichment, validation, and Gmail API quotas.
-        what_id_change: Add explicit queueing, provider health budgets, quota-aware backoff, and recovery checkpoints before raising throughput.
+      - bottleneck: Provider and Gmail rate limits / deliverability
+        why: Higher volume pressures enrichment, validation, and Gmail quotas, and SMTP/inferred data cannot guarantee delivery.
+        what_id_change: Add quota-aware backoff and stronger revalidation, and measure bounce/reply outcomes before raising throughput.
         _status: draft_needs_confirmation
-      - bottleneck: Contact validity and deliverability
-        why: SMTP checks, inferred patterns, and provider data cannot guarantee that a contact is accurate or that a message will be delivered.
-        what_id_change: Require stronger revalidation and human review, and measure bounce and delivery outcomes before expanding use.
+      - bottleneck: Qualification precision at scale
+        why: Deterministic gates plus LLM classification can mis-rank fit as ICP definitions or signal sources drift.
+        what_id_change: Maintain labeled ICP anchors and review classification precision before widening the funnel.
         _status: draft_needs_confirmation
-    the_one_metric: Ran the pipeline at under $0.05 per lead versus a $300-per-month Apollo, Clay, and Smartlead stack.
+    the_one_metric: Runs a recurring weekly ~250-email campaign at ~10% reply and ~6% booked-conversation, at under $0.05 per lead versus a ~$300/month Apollo + Clay + Smartlead stack.
     proof_keywords:
       - Python
-      - MCP
-      - LLM orchestration
-      - hiring managers
-      - alumni targeting
-      - REST APIs
-      - Tavily Search
-      - Vertex AI
-      - fallback architecture
-      - API rate limits
-      - SMTP validation
-      - NLP fallback
+      - LLM APIs
+      - Claude
+      - OpenAI
+      - Apollo
       - Gmail API
       - OAuth2
-      - personalized drafts
-      - parallel workers
-      - JSONL
-      - observability
+      - embeddings
+      - RAG
+      - Ashby
+      - Greenhouse
+      - Lever
+      - adapter registry
+      - ICP qualification
+      - SMTP validation
+      - circuit-breaker fallback
+      - JSONL observability
+      - reply rate
     retrieval_tags:
-      - workflow_automation
-      - sales_automation
+      - ai_engineering
+      - gtm_engineering
+      - outbound_automation
       - lead_generation
-      - personalization
-      - api_integration
-      - fault_tolerance
-      - cost_optimization
-      - outbound_prospecting
-      - persona_segmentation
-      - qualification_gates
-      - multi_provider_fallback
-      - rate_limit_resilience
+      - sales_automation
+      - source_agnostic_ingestion
+      - adapter_registry
+      - icp_qualification
+      - deterministic_gates
+      - llm_classification
+      - multi_provider_enrichment
       - smtp_validation
-      - email_format_inference
-      - research_briefs
+      - deliverability
+      - rag_personalization
       - embedding_proof_points
       - gmail_oauth2
-      - parallel_workers
       - jsonl_observability
-    reframe_ceiling: >-
-      Frame as an independently built outreach automation pipeline for discovery,
-      qualification, validation, personalized drafts, and draft scheduling. Do not
-      claim provider partnerships, guaranteed contact accuracy, guaranteed
-      deliverability, guaranteed uptime, or negotiated Gmail quotas. Do not claim
-      LinkedIn automation or scraping beyond the stated research workflow. Do not
-      claim automatic sending without review, production SaaS deployment, or
-      production-grade recovery beyond the stated JSONL logging. Do not describe
-      validation as bypassing security controls in a malicious or unauthorized way.
-    reconciliation:
-      note: "TODO: reconcile with current architecture"
-      detail: The ledger reflects an earlier provider-heavy iteration, while the owner reports a newer four-stage deterministic design; this brief does not treat the newer design as verified.
-      _status: draft_needs_confirmation
+      - cost_efficiency
+    reframe_ceiling: Frame as an independently built, self-operated AI outbound campaign engine covering multi-source sourcing, ICP qualification, enrichment, verified-email deliverability, and LLM-personalized outreach. Reply and conversation rates come from personal outbound operation, not a multi-user SaaS deployment — state the measurement window and denominator. Do not claim a deployed commercial product, official data-provider partnerships, guaranteed deliverability, or automated sending without human review.
     usage: default
 
   - id: ecloud_extraction

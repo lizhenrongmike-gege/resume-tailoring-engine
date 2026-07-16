@@ -33,7 +33,7 @@ detected question to the right section. Fill sections independently.
 **Answers:** "Tell me about a project / its architecture / what would break / how you'd 10× it." · **Strategy:** Tier 2 (skill SELECTS the best-fit brief for the JD, then frames it).
 
 **Status:** 7 briefs already drafted (`cilo_agent`, `resume_engine`,
-`networking_pipeline`, `ecloud_extraction`, `autismgpt_growth`, `marketplace_roi`,
+`cold_email_engine`, `ecloud_extraction`, `autismgpt_growth`, `marketplace_roi`,
 `ant_risk_analysis`). **Your job here is mostly to CONFIRM, not write.**
 
 ### Schema (per brief)
@@ -57,12 +57,11 @@ detected question to the right section. Fill sections independently.
 ### What to do
 - **Confirm each `*_status` / `_status`** field: read the draft, verify it's true and within ceiling, flip to `confirmed`. (Task #2)
 - **Treat `scale_failure_modes` and `architecture_decisions` as double-duty**: they also power behavioral answers ("what broke," "hardest tradeoff" — see §4). Confirm them so they read as real stories, not just spec notes.
-- **Fix `networking_pipeline.reconciliation`:** the brief reflects the older
-  provider-heavy iteration; replace with your current four-stage deterministic
-  architecture in `architecture_decisions`, then confirm. Until then it stays
-  `draft_needs_confirmation` and the skill flags it.
-- **Done when:** every field on the briefs you want usable is `confirmed`, and
-  the networking reconciliation is resolved.
+- **`cold_email_engine` reconciliation (RESOLVED):** the brief — renamed from
+  `networking_pipeline` — now reflects the four-stage deterministic architecture
+  from `coldemail_1`–`coldemail_6`; only the narrative `*_status` fields remain to
+  confirm.
+- **Done when:** every field on the briefs you want usable is `confirmed`.
 
 ---
 
