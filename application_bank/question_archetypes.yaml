@@ -1,6 +1,16 @@
+# Router: classify each application question to an archetype, then apply its tier recipe.
+# `triggers` are HINTS for judgment, not hard keyword gates. If nothing matches, use `fallback`.
 human_review_required: true
+
+# Engagement tiers — how much the model does per question:
+tiers:
+  reuse: Assemble the section's pre-written atoms near-verbatim; only fill placeholders and trim to length. JD barely used.
+  select: Deterministically shortlist candidate briefs (retrieval_tags overlap with the JD), then the model picks the best fit and frames it to the JD.
+  generate: The model writes the answer from a template plus the live company/JD; always needs_review because it asserts company-specific claims.
+
 archetypes:
   - id: project_deep_dive
+    tier: select
     triggers:
       - who uses it
       - what problem
@@ -25,7 +35,49 @@ archetypes:
       - 1-2 scale_failure_modes (bottleneck + what_id_change)
     pull_from: narrative_bank.project_briefs[selected]
     select_by: track filter, then retrieval_tags overlap with JD
+
+  - id: behavioral_reframe
+    tier: select
+    # "Tell me about a time you..." — NOT a separate STAR bank. Select the best-fit
+    # project brief (same as project_deep_dive) and reframe it into a STAR answer
+    # tuned to the question's angle via reframe_map below.
+    triggers:
+      - tell me about a time
+      - describe a situation
+      - give an example of when
+      - a time you
+      - hardest / most difficult
+      - a challenge you faced
+      - conflict or disagreement
+      - took ownership / initiative
+      - ambiguity or unclear direction
+      - learned quickly
+    rubric_axes:
+      - agency
+      - judgment
+      - failure_mode
+      - honesty
+      - compression
+    length_norm_words:
+      - 90
+      - 160
+    skeleton:
+      - situation (from selected brief user_and_problem)
+      - task (from why_i_built_it)
+      - action (from the foregrounded fields per reframe_map)
+      - result (from the_one_metric or a verified outcome)
+    pull_from: narrative_bank.project_briefs[selected]
+    select_by: retrieval_tags overlap with JD, then which brief best fits the question angle
+    reframe_map:
+      failed / what broke / what you would change: scale_failure_modes (result <- what_id_change)
+      hard decision / tradeoff: architecture_decisions (choice + reason + tradeoff_accepted)
+      ownership / initiative: why_i_built_it + the_one_metric
+      ambiguity / learned fast: user_and_problem + architecture_decisions
+      conflict / pushback / communication: the brief's stakeholder dimension (client/agency/founder worked with)
+    fallback_if_no_project_fit: behavioral_bank standalone record; if that is empty, flag needs_review (do not fabricate)
+
   - id: ai_coding_workflow
+    tier: reuse
     triggers:
       - Cursor
       - Claude Code
@@ -34,6 +86,7 @@ archetypes:
       - AI-assisted
       - development workflow
       - best practices
+      - how do you use AI
     rubric_axes:
       - ai_fluency
       - judgment
@@ -49,13 +102,15 @@ archetypes:
       - best_practice_developed
       - cost_discipline (one line)
     pull_from: workflow_narrative.workflow
+
   - id: founder_motivation
+    tier: generate
     triggers:
       - do you want to be a founder
       - residency
-      - why this company
       - why this role
       - trajectory
+      - long-term goals
     rubric_axes:
       - agency
       - fit
@@ -70,3 +125,60 @@ archetypes:
       - why_company_template (tailored)
       - availability (if asked)
     pull_from: motivation_blocks.motivation
+    requires_live_context: company name and JD (from the page); if absent, ask or flag needs_review
+
+  - id: company_interest
+    tier: generate
+    # "Why are you interested in {company}?" — genuine, specific interest in THEM.
+    triggers:
+      - why are you interested in
+      - why this company
+      - why do you want to work
+      - what interests you about
+      - why us
+    rubric_axes:
+      - fit
+      - honesty
+      - agency
+      - compression
+    length_norm_words:
+      - 50
+      - 100
+    skeleton:
+      - specific, true reason(s) drawn to the company (product/mission/problem/stage)
+      - why it resonates with you (one real thread in your motivation or work)
+      - optional close (what you'd contribute or want to learn)
+    pull_from: motivation_blocks.why_company + live company/JD
+    requires_live_context: company name and JD; if absent, ask or flag needs_review
+
+  - id: hiring_team_message
+    tier: generate
+    # "Message to the hiring team / note / anything else you'd like us to know" —
+    # an open pitch. Blend one true company hook with ONE proof point of fit.
+    triggers:
+      - message to the hiring team
+      - note to the team
+      - anything else you would like us to know
+      - why do you want to work here
+      - tell us why you are interested
+      - what draws you to
+    rubric_axes:
+      - fit
+      - agency
+      - honesty
+      - compression
+    length_norm_words:
+      - 60
+      - 120
+    skeleton:
+      - hook (specific, true reason for THIS company — from JD/research)
+      - fit (one proof point from the best-fit narrative_bank brief)
+      - close (what you would contribute; brief)
+    pull_from: motivation_blocks.message_to_hiring_team + narrative_bank.project_briefs[best-fit]
+    requires_live_context: company name and JD; if absent, ask or flag needs_review
+
+# Used when a question matches no archetype above.
+fallback:
+  tier: generate
+  pull_from: the most relevant narrative_bank brief (by retrieval_tags), else general profile
+  rule: Never leave a question unanswered; ground it in bank facts, respect reframe_ceiling, and flag needs_review.

@@ -18,3 +18,48 @@ motivation:
     relevant verified experience to the role.
   why_company_template_status: draft_needs_confirmation
   per_company: []
+  why_company:
+    # "Why are you interested in {company}?" — genuine, specific interest in THEM.
+    # ~60-70% about the company; one light, true thread back to your own motivation.
+    template: >-
+      I'm interested in {company} because {specific_true_reason: their product,
+      the problem they solve, their approach, or their stage — from the JD or your
+      research}. That maps to {your_genuine_thread: the kind of problems you want to
+      own, or one real thread in your work}, so it's where I'd do my best work.
+    structure:
+      - specific reason(s) drawn to the COMPANY (product/mission/problem/approach/stage — true, researched)
+      - why it resonates with YOU (your motivation/trajectory or one real thread in your experience)
+      - optional: one line on what you'd contribute or want to learn there
+    length_words:
+      - 50
+      - 100
+    rules:
+      - Name a concrete, true thing about them; generic praise ("great culture", "industry leader") fails instantly.
+      - Make the interest personal and honest - connect their specific thing to your real motivation; never invent enthusiasm.
+      - Keep the focus on THEM; one light fit thread, not a resume dump (that's other questions).
+      - Distinguish company (mission/product/market) from role (the job) - answer whichever is asked.
+      - Always needs_review (company-specific); never fabricate a reason you do not have.
+    status: draft_needs_confirmation
+    per_company: []
+  message_to_hiring_team:
+    # Open "message to the hiring team / note / anything you'd like us to know" boxes.
+    # Structure: a specific, true hook about THEM -> one proof point of fit -> forward-looking close.
+    template: >-
+      {hook: one specific, true reason you want THIS company — their product,
+      problem, or mission, taken from the JD or your research}. {fit: one line
+      linking your strongest relevant project to what this role needs, with one
+      metric}. I'd be excited to {contribution: what you'd help build or own here}.
+    structure:
+      - hook (specific + true — never generic flattery; from JD/company research)
+      - fit (ONE proof point from the best-fit narrative_bank brief - one_liner + the_one_metric)
+      - close (what you would contribute; brief, forward-looking)
+    length_words:
+      - 60
+      - 120
+    rules:
+      - Hook must be specific and true; cut it if you cannot name a real reason.
+      - Pull exactly one proof point from the best-fit brief - do not restate the resume.
+      - Warm, direct, first person; no "I am writing to express my interest" openers.
+      - Always needs_review (asserts company-specific claims); respect the brief's reframe_ceiling.
+    status: draft_needs_confirmation
+    per_company: []

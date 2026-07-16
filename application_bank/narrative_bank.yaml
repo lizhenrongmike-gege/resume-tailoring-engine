@@ -1,4 +1,84 @@
 project_briefs:
+  - id: cilo_agent
+    title: Autonomous Influencer Outreach and Booking Agent
+    track:
+      - ai_engineer
+    ledger_refs:
+      - cilo_1
+      - cilo_2
+      - cilo_3
+      - cilo_4
+    one_liner: A freelance autonomous agent that replaced a marketing agency's dedicated influencer-management operator — running the full outreach-to-booking workflow on a multi-agent LangGraph state machine with deterministic, in-code spend guardrails.
+    user_and_problem: A marketing agency paid a dedicated operator to manually run influencer outreach, negotiation, budgeting, and booking for every client — a recurring, multi-hour-per-client workflow that was slow and expensive to staff.
+    user_and_problem_status: draft_needs_confirmation
+    why_i_built_it: I built an autonomous agent to take over the operator's end-to-end workflow while keeping spend and negotiation behavior under deterministic control rather than trusting the LLM to self-limit.
+    why_i_built_it_status: draft_needs_confirmation
+    architecture_decisions:
+      - choice: Orchestrate negotiation as a multi-agent LangGraph state machine with forward-only, database-validated stage transitions.
+        reason: Long negotiation threads need explicit, auditable state so the agent advances deals consistently instead of losing track across many turns.
+        tradeoff_accepted: Forward-only transitions and validated state add design overhead and constrain ad-hoc conversational flexibility.
+        _status: draft_needs_confirmation
+      - choice: Enforce per-influencer cash ceilings in a deterministic in-code budget gate rather than in the LLM prompt.
+        reason: Moving spend limits out of the prompt prevents the model from negotiating past a hard financial boundary.
+        tradeoff_accepted: Hard-coded ceilings must be updated in code as pricing or strategy changes.
+        _status: draft_needs_confirmation
+      - choice: Sync the agent to ClickUp CRM for booking management and post-arrival follow-up.
+        reason: CRM integration extends the agent past outreach into the full booking lifecycle within one workflow.
+        tradeoff_accepted: The integration depends on ClickUp's API and structure and is not a standalone CRM.
+        _status: draft_needs_confirmation
+    scale_failure_modes:
+      - bottleneck: Conversion quality at higher DM volume
+        why: Sustaining human-level conversion across more daily ICP DMs depends on thread quality and model behavior under load.
+        what_id_change: Add conversion monitoring, human-review thresholds, and per-stage quality checks before raising volume.
+        _status: draft_needs_confirmation
+      - bottleneck: Deterministic guardrail coverage
+        why: The in-code budget gate covers cash ceilings but not every negotiation edge case an experienced operator would catch.
+        what_id_change: Expand deterministic guardrails and escalation rules as new failure cases surface.
+        _status: draft_needs_confirmation
+    the_one_metric: Replaced a recurring ~5 hrs/client operator workflow with minutes of escalation review, at ~$2K/client saved per month.
+    proof_keywords:
+      - LangGraph
+      - multi-agent
+      - state machine
+      - autonomous agent
+      - agent orchestration
+      - deterministic guardrails
+      - budget gating
+      - LLM reliability
+      - ClickUp
+      - CRM integration
+      - influencer outreach
+      - workflow automation
+      - ICP
+      - human-in-the-loop
+    retrieval_tags:
+      - ai_engineering
+      - agent_orchestration
+      - autonomous_agents
+      - langgraph
+      - multi_agent
+      - state_machine
+      - forward_only_transitions
+      - database_validated_state
+      - deterministic_guardrails
+      - budget_gating
+      - llm_reliability
+      - workflow_automation
+      - influencer_outreach
+      - icp_targeting
+      - clickup_crm
+      - booking_automation
+      - human_in_the_loop
+      - cost_reduction
+    reframe_ceiling: >-
+      Frame as an independently built, freelance autonomous agent for influencer
+      outreach, negotiation, budgeting, and booking automation. Do not claim
+      full-time employment, replacing the entire agency, formal financial controls
+      or accounting authority, guaranteed conversion rates, or fully
+      human-equivalent quality on every thread. Do not claim audited cost savings
+      beyond the reported per-client figures.
+    usage: default
+
   - id: resume_engine
     title: Agent-Agnostic Resume Tailoring Engine
     track:
@@ -278,8 +358,8 @@ project_briefs:
       - autismgpt_2
       - autismgpt_3
       - autismgpt_4
-    one_liner: GTM engineering across funnel tracking, customer research, lifecycle onboarding, and manual-before-automated outbound.
-    user_and_problem: Paid users were not consistently becoming active, churn reasons were unclear, funnel data was fragmented, and outbound had not been validated.
+    one_liner: GTM engineering that lifted paid-to-active conversion from 14% to 47% by wiring funnel instrumentation, customer research, lifecycle onboarding, and validated outbound into one evidence-driven growth loop.
+    user_and_problem: Paid users weren't reliably becoming active, churn causes were unclear, funnel data was fragmented, and outbound was unvalidated — so growth decisions were being made without evidence.
     user_and_problem_status: draft_needs_confirmation
     why_i_built_it: I built connected research, instrumentation, onboarding, and outbound workflows so growth decisions could use observed customer and funnel evidence.
     why_i_built_it_status: draft_needs_confirmation
@@ -309,7 +389,7 @@ project_briefs:
         why: Funnel visibility depends on the quality and coverage of web, product, and revenue events.
         what_id_change: Audit event completeness and data quality before adding more lifecycle or outbound automation.
         _status: draft_needs_confirmation
-    the_one_metric: Increased paid-to-active conversion from 14% to 47% across 3 observed cohorts.
+    the_one_metric: Lifted paid-to-active conversion from 14% to 47% across 3 observed cohorts.
     proof_keywords:
       - Stripe
       - activation
