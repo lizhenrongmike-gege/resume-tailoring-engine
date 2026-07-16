@@ -742,21 +742,27 @@
     p.id = "jc-questions-panel";
     p.style.cssText = [
       "position:fixed", "bottom:20px", "right:20px", "z-index:2147483647",
-      "width:320px", "padding:14px", "background:#ffffff",
-      "border:1px solid rgba(0,0,0,0.08)", "border-radius:12px",
-      "box-shadow:0 8px 28px rgba(15,23,42,0.18)",
-      "font-family:system-ui,-apple-system,sans-serif",
-      "font-size:13px", "color:#1e293b",
+      "width:300px", "padding:16px", "background:#ffffff",
+      "border:1px solid rgba(15,23,42,0.10)", "border-radius:14px",
+      "box-shadow:0 10px 34px rgba(15,23,42,0.20)",
+      "font-family:system-ui,-apple-system,'Segoe UI',sans-serif",
+      "font-size:13px", "line-height:1.45", "color:#1e293b",
+      "box-sizing:border-box", "text-align:left",
     ].join(";");
+    // Reset applied to every child so the host page's global CSS (line-height,
+    // margins, text-align) can't crowd or overlap our controls.
+    const r = "margin:0;padding:0;box-sizing:border-box;line-height:1.45;font-family:inherit;text-align:left;vertical-align:baseline;";
     p.innerHTML = `
-      <div style="font-weight:700;font-size:13px;margin-bottom:4px;">JobCapture — Questions</div>
-      <div id="jcqSubtle" style="font-size:11px;color:#64748b;margin-bottom:8px;"></div>
-      <input id="jcqCompany" type="text" placeholder="Company name" style="width:100%;padding:7px;border:1px solid rgba(0,0,0,0.1);border-radius:7px;font-size:12px;box-sizing:border-box;margin-bottom:6px;" />
-      <select id="jcqSlug" style="width:100%;padding:7px;border:1px solid rgba(0,0,0,0.1);border-radius:7px;font-size:12px;box-sizing:border-box;display:none;margin-bottom:6px;"></select>
-      <button id="jcqCapture" style="width:100%;padding:8px;border:none;border-radius:8px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;font-weight:600;cursor:pointer;margin-bottom:4px;" disabled>Answer Questions</button>
-      <button id="jcqFill" style="width:100%;padding:8px;border:none;border-radius:8px;background:#f1f5f9;color:#334155;font-weight:600;cursor:pointer;display:none;margin-bottom:4px;">Fill Answers</button>
-      <div id="jcqStatus" style="font-size:11px;color:#475569;margin-top:6px;"></div>
-      <div id="jcqPreview" style="max-height:160px;overflow-y:auto;margin-top:6px;"></div>
+      <div style="${r}display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(15,23,42,0.08);">
+        <span style="${r}font-weight:700;font-size:13px;color:#0f172a;">JobCapture</span>
+        <span id="jcqSubtle" style="${r}font-size:11px;color:#64748b;white-space:nowrap;">scanning…</span>
+      </div>
+      <input id="jcqCompany" type="text" placeholder="Company name" style="${r}display:block;width:100%;padding:8px 9px;border:1px solid rgba(15,23,42,0.12);border-radius:8px;font-size:12px;margin-bottom:8px;" />
+      <select id="jcqSlug" style="${r}display:none;width:100%;padding:8px 9px;border:1px solid rgba(15,23,42,0.12);border-radius:8px;font-size:12px;margin-bottom:8px;"></select>
+      <button id="jcqCapture" style="${r}display:block;width:100%;padding:9px;border:none;border-radius:9px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;font-weight:600;font-size:13px;cursor:pointer;" disabled>Answer Questions</button>
+      <button id="jcqFill" style="${r}display:none;width:100%;padding:9px;border:none;border-radius:9px;background:#eef2ff;color:#4338ca;font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;">Fill Answers</button>
+      <div id="jcqStatus" style="${r}font-size:11px;color:#475569;margin-top:10px;"></div>
+      <div id="jcqPreview" style="${r}max-height:170px;overflow-y:auto;margin-top:10px;"></div>
     `;
     document.body.appendChild(p);
     return p;
@@ -853,13 +859,8 @@
     setStatus(`${state.answers.answers.length} answers ready to fill.`, "ok");
   }
 
-  function init() {
-    if (!window.JC_QUESTIONS) return;
-    state.questions = window.JC_QUESTIONS.detect();
-    if (state.questions.length === 0) return;
-
+  function buildPanel() {
     panel = makePanel();
-    $("jcqSubtle").textContent = `${state.questions.length} question${state.questions.length > 1 ? "s" : ""} detected`;
 
     const companyInput = $("jcqCompany");
     const detected = (window.JC_JOBDATA && window.JC_JOBDATA.extract && window.JC_JOBDATA.extract()) || {};
@@ -929,6 +930,31 @@
         setStatus(`Filled ${filled.length}; ${unmatched.length} need manual paste.`, "warn");
       }
     });
+  }
+
+  // Detect questions and lazily show/update the panel. Safe to call repeatedly.
+  // SPA application forms (Ashby, Greenhouse, Workday, ...) render their fields
+  // AFTER page load, so we re-scan on DOM changes instead of detecting only once.
+  function syncQuestions() {
+    if (!window.JC_QUESTIONS) return;
+    const found = window.JC_QUESTIONS.detect();
+    if (found.length === 0) return;
+    state.questions = found;
+    if (!panel) buildPanel();
+    const subtle = $("jcqSubtle");
+    const text = `${found.length} question${found.length > 1 ? "s" : ""} detected`;
+    if (subtle && subtle.textContent !== text) subtle.textContent = text;
+  }
+
+  function init() {
+    if (!window.JC_QUESTIONS || !document.body) return;
+    syncQuestions();
+    let timer;
+    const observer = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(syncQuestions, 500);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {
