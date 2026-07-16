@@ -392,6 +392,9 @@
 
   function extractJobData() { return isLinkedIn ? extractLinkedIn() : extractGeneric(); }
 
+  // Expose to the questions module (separate IIFE) without coupling.
+  window.JC_JOBDATA = { extract: extractJobData };
+
   // Keep message listener for popup fallback
   chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
     if (request.action === "getJobData") sendResponse(extractJobData());
@@ -761,6 +764,13 @@
 
   function $(id) { return panel.querySelector("#" + id); }
 
+  function normalizeSlug(name) {
+    return (name || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
+
   function setStatus(msg, variant) {
     const el = $("jcqStatus");
     el.textContent = msg || "";
@@ -781,9 +791,12 @@
     const captureBtn = $("jcqCapture");
     if (!body.candidates || body.candidates.length === 0) {
       dropdown.style.display = "none";
-      state.slug = null;
-      captureBtn.disabled = true;
-      setStatus(`No tailored resume for ${name}.`, "warn");
+      state.slug = normalizeSlug(name);
+      captureBtn.disabled = !state.slug;
+      setStatus(
+        state.slug ? `No tailored resume — will capture as "${state.slug}".` : "Enter a company name.",
+        state.slug ? "ok" : "warn",
+      );
       return;
     }
     dropdown.style.display = "block";
@@ -849,6 +862,11 @@
     $("jcqSubtle").textContent = `${state.questions.length} question${state.questions.length > 1 ? "s" : ""} detected`;
 
     const companyInput = $("jcqCompany");
+    const detected = (window.JC_JOBDATA && window.JC_JOBDATA.extract && window.JC_JOBDATA.extract()) || {};
+    if (detected.company && !companyInput.value) {
+      companyInput.value = detected.company;
+      tryMatch(detected.company.trim());
+    }
     let debounce;
     companyInput.addEventListener("input", () => {
       clearTimeout(debounce);
@@ -865,11 +883,12 @@
       const btn = $("jcqCapture");
       btn.disabled = true;
       btn.textContent = "Sending…";
+      const jobData = (window.JC_JOBDATA && window.JC_JOBDATA.extract && window.JC_JOBDATA.extract()) || {};
       const payload = {
         company: companyInput.value.trim() || state.slug,
         role: "",
         application_url: window.location.href,
-        company_match: { method: "auto", summary_file: "", script_file: "" },
+        jd_text: jobData.description || "",
         questions: state.questions,
       };
       try {

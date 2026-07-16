@@ -22,9 +22,9 @@ router = APIRouter(prefix="/api/applications", tags=["applications"])
 
 class CompanyMatch(BaseModel):
     method: str
-    summary_file: str
+    summary_file: str | None = None
     jd_file: str | None = None
-    script_file: str
+    script_file: str | None = None
 
 
 class QuestionItem(BaseModel):
@@ -38,23 +38,16 @@ class QuestionItem(BaseModel):
 
 class QuestionsPayload(BaseModel):
     company: str
-    role: str
+    role: str = ""
     application_url: str
-    company_match: CompanyMatch
+    jd_text: str | None = None
+    company_match: CompanyMatch | None = None
     questions: list[QuestionItem]
-
-
-def _slug_has_outputs(slug: str) -> bool:
-    summary = settings.output_summaries_dir / f"{slug}.yaml"
-    script = settings.output_scripts_dir / f"generate_{slug}_resume.js"
-    return summary.exists() and script.exists()
 
 
 @router.post("/{company_slug}/questions", status_code=201)
 def post_questions(company_slug: str, payload: QuestionsPayload) -> dict:
     _validate_slug(company_slug)
-    if not _slug_has_outputs(company_slug):
-        raise HTTPException(status_code=404, detail=f"No tailored outputs for slug '{company_slug}'")
 
     apps_dir: Path = settings.output_applications_dir
     apps_dir.mkdir(parents=True, exist_ok=True)

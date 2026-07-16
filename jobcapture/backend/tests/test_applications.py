@@ -102,16 +102,43 @@ def test_pending_lists_questions_without_answers(client, temp_output_dirs):
     assert slugs == ["glia"]
 
 
-def test_post_questions_rejects_unknown_company_slug(client, temp_output_dirs):
+def test_post_questions_accepts_company_without_resume_outputs(client, temp_output_dirs):
     payload = {
         "company": "Mystery",
         "role": "Engineer",
-        "application_url": "https://example.com",
-        "company_match": {"method": "auto", "summary_file": "", "jd_file": "", "script_file": ""},
-        "questions": [],
+        "application_url": "https://example.com/apply",
+        "questions": [
+            {
+                "id": "q1",
+                "text": "Why this role?",
+                "field_selector": "#q1",
+                "char_limit": None,
+                "word_limit": None,
+                "field_type": "long_text",
+            },
+        ],
     }
     resp = client.post("/api/applications/mystery/questions", json=payload)
-    assert resp.status_code == 404
+    assert resp.status_code == 201
+    written = temp_output_dirs / "applications" / "mystery_questions.json"
+    assert written.exists()
+    data = json.loads(written.read_text())
+    assert data["company"] == "Mystery"
+    assert data["company_match"] is None
+
+
+def test_post_questions_persists_jd_text(client, temp_output_dirs):
+    payload = {
+        "company": "Acme AI",
+        "role": "AI Engineer",
+        "application_url": "https://example.com/apply",
+        "jd_text": "We build LangGraph agents. You will own agent reliability.",
+        "questions": [],
+    }
+    resp = client.post("/api/applications/acme_ai/questions", json=payload)
+    assert resp.status_code == 201
+    data = json.loads((temp_output_dirs / "applications" / "acme_ai_questions.json").read_text())
+    assert data["jd_text"] == "We build LangGraph agents. You will own agent reliability."
 
 
 def test_post_questions_rejects_invalid_slug(client):
