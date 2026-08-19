@@ -135,18 +135,20 @@ Check this table BEFORE starting and AFTER Steps 2.2, 2.4, and 2.5. If any step'
 
 | Constraint | Min | Default | Max |
 |---|---|---|---|
-| Roles + projects on page | 4 | 5 | 6 |
-| Total bullets | 14 | **17** | 18 |
-| Lead role bullets | 4 | 4 | 5 |
-| Supporting role bullets | **2** | 2 | 3 |
-| Supporting project bullets | **2** | **3** | 3 |
+| Work-experience roles on page | ALL in ledger | ALL | ALL |
+| Projects on page | 1 | 2 | **2** |
+| Total bullets | 14 | 17 | 18 |
+| Most-relevant role bullets | 3 | 4 | **4** |
+| Mid-relevance role bullets | 2 | 2 | 3 |
+| Least-relevant role bullets | **1** | 2 | 2 |
+| Project bullets (each) | 2 | 2 | 3 |
 | Words per bullet | 15 | mixed | 36 |
 
-**BIAS TOWARD THE UPPER END of each range.** Underfilling is harder to fix after Phase 3 generation; overflow is easy to trim. When in doubt, include more content.
+**INCLUDE EVERY ROLE — presentation over selection.** This is a curated ledger: **every** work-experience role in `career_ledger.yaml` appears on the resume. A role is NEVER dropped for weak JD relevance. Showing the full span of real work (and leaving no unexplained gaps) matters more than maximizing per-role keyword density. Selection applies to PROJECTS only — keep the 2 strongest.
 
-**Supporting roles get 2 bullets by default.** Expand to 3 when the role has strong JD evidence and page space allows.
+**Allocate bullets by relevance tier; do not over-write one item.** Give the most-relevant role 4 bullets, mid-relevance roles 2-3, and the least-relevant role 1-2 bullets that BRIDGE its transferable skills to the JD (see Step 2.3). No project may carry more bullets than your most-relevant role. Four roles at 4 / 3 / 2 / 2 reads stronger than two roles at 5 / 5.
 
-**Supporting projects get 3 bullets by default.** Drop to 2 only if page space is tight or the project lacks a third distinct achievement.
+**BIAS TOWARD THE UPPER END of the total**, but spread bullets for BREADTH, not depth on one item. Underfilling is harder to fix after Phase 3 generation; overflow is easy to trim.
 
 **Page-fill rule:** Bullet count is a rough heuristic; **rendered density is the real target**. A resume with 20 one-line bullets can still look empty. Use `estimatePageFill(content)` only as a preflight signal before generating, then use `scripts/check_resume_density.py` after PDF generation as the deterministic gate. Phase 3 can trim 1-2 bullets if the page overflows; adding bullets after export requires restarting Phase 2. **Always overshoot with fuller evidence, not filler.**
 
@@ -164,9 +166,11 @@ Fixed section order: Name → Contact → Professional Summary → Skills → Wo
 
 Classify **every** role and **every** project from `career_ledger.yaml` against the JD. Use each achievement's `keywords_natural` array to measure keyword overlap — do not estimate from role-level prose.
 
-**Gate check (pass/fail):**
+**Gate check — sets EMPHASIS, never role inclusion:**
+- Every work-experience role in `career_ledger.yaml` is INCLUDED. The gate never HOLDs or CUTs a role.
 - Does this item contain ANY hard-requirement keyword in any achievement's `keywords_natural`?
-- If NO: automatic HOLD unless fewer than 4 items pass the gate.
+- If YES → high-emphasis role (3-4 bullets). If NO → the role still appears as a LOW-EMPHASIS role (1-2 bridged bullets), never dropped.
+- The gate governs PROJECTS only: rank projects by evidence and keep the 2 strongest.
 
 **Classify each item:**
 
@@ -178,7 +182,7 @@ Classify **every** role and **every** project from `career_ledger.yaml` against 
 
 **Within the same tier**, break ties by: (a) distinct hard-requirement keywords matched, then (b) achievements with `metric_type` ≠ `none`.
 
-**Project protection rule:** If a project is classified higher than the weakest role, the project must replace that role or be added ahead of it.
+**Project cap:** Keep at most 2 projects — the 2 with the strongest JD evidence. Projects never replace or displace a role; all roles stay on the page.
 
 **Output:** Scorecard table: Item | Type | Classification | Hard-Req Keywords Matched | Metric Achievements | Why.
 
@@ -188,16 +192,14 @@ Classify **every** role and **every** project from `career_ledger.yaml` against 
 
 **These are one decision.** Selection without bullet counts is incomplete; bullet counts without selection are meaningless.
 
-#### Selection: Include-First Logic
+#### Selection: Roles all-in, Projects top-2
 
-**Start with everything that passed the gate check INCLUDED.** Then selectively demote:
+**Every role is IN — no role is ever cut.** Selection only chooses which projects to keep and how many bullets each item gets:
 
-1. Rank by classification (STRONG first). Break ties using Step 2.1 criteria.
-2. If total items ≤ 6 and estimated bullets at default budget ≤ 18: **keep everything.**
-3. If over: demote WEAK first, then lowest MODERATE, until 5-6 items.
-4. Only mark `CUT` if WEAK AND you have 5+ MODERATE-or-better items.
-
-**Before demoting any project**, compare against the weakest selected role. If the project has stronger JD evidence, keep the project and demote the role.
+1. Include every work-experience role. Rank roles by classification (STRONG first) to set emphasis tiers, not to drop any.
+2. Rank projects by JD evidence; keep the top 2 (Project cap). Drop weaker projects, never roles.
+3. Assign bullets by tier (Space Assignment below): most-relevant role 4, mid 2-3, least-relevant 1-2, each kept project 2-3.
+4. If the total exceeds 18 bullets or overflows one page, trim from the HIGHEST-count items first — never below 1 bullet for any role, never below 2 for a kept project.
 
 #### Space Assignment
 
@@ -205,15 +207,18 @@ Assign exact bullet counts AND specific `achievement_id`s per bullet:
 
 | Position | Default Bullets | Achievement Selection |
 |---|---|---|
-| Lead role | 4 | 4 most JD-relevant (prioritize hard-req keywords + metrics) |
-| Supporting role | 2 | 2 most JD-relevant |
-| Supporting project | 3 | 3 most JD-relevant |
+| Most-relevant role | 4 | 4 most JD-relevant (prioritize hard-req keywords + metrics) |
+| Mid-relevance role | 2-3 | most JD-relevant, at least one metric bullet |
+| Least-relevant role | 1-2 | strongest transferable achievement(s), bridged to the JD |
+| Project (keep top 2) | 2-3 | most JD-relevant; never more bullets than the most-relevant role |
 
 Pick achievements with (a) metrics for the first two slots, (b) JD keywords in `keywords_natural`, (c) diverse `metric_type` across the page.
 
 #### Reframing Plan
 
 For each selected item, note how its vocabulary shifts to echo JD language. Check `reframe_ceiling` from each achievement to set limits. This plan guides bullet writing in Step 2.3.
+
+**Bridging a low-relevance role:** for the least-relevant role, pick its 1-2 strongest achievements and frame them around the transferable competency the JD values (e.g., a risk-analyst role bridged to an AI JD via data rigor, systems thinking, or stakeholder-facing analysis). Bridge the real work — never invent JD keywords the role cannot support.
 
 #### Page Fill Check (BEFORE writing bullets)
 
@@ -300,11 +305,10 @@ Rule: Only when outcome is distinct from achievement AND adds material JD proof.
 
 **MANDATORY LENGTH PATTERN PER ROLE:**
 ```
-Lead role (4 bullets):   SHORT → STANDARD → STANDARD → SHORT or STANDARD
-Lead role (5 bullets):   SHORT → STANDARD → STANDARD → SHORT → STANDARD
-Supporting role (2):     SHORT → STANDARD
-Supporting project (2):  SHORT → STANDARD
-Supporting project (3):  SHORT → STANDARD → SHORT or STANDARD
+Most-relevant role (4):    SHORT → STANDARD → STANDARD → SHORT or STANDARD
+Mid-relevance role (2-3):  SHORT → STANDARD [→ SHORT or STANDARD]
+Least-relevant role (1-2): STANDARD [→ SHORT]   (one or two bridged bullets)
+Project (2-3):             SHORT → STANDARD [→ SHORT or STANDARD]
 ```
 
 **Page rhythm constraints:** At least 4 SHORT scan anchors across the page. Most bullets in the 22-28 word band. Max 2 LONG bullets total. If 70%+ of bullets land in the same 10-word band, rewrite for contrast.
@@ -387,12 +391,18 @@ Audit and patch only — do not rewrite from scratch.
 - Exact JD title appears in summary.
 - Save the updated file.
 
+#### Education Checks
+- Education must be sourced from `career_ledger.yaml`, not from a copied or hard-coded placeholder.
+- If the ledger includes GPA and relevant coursework, `education.details` must include both `GPA:` and `Coursework:`.
+- Select coursework per JD from ledger-listed courses only. Use the most relevant 3-4 courses and keep the line compact enough for one-page density.
+- Do not leave `education.details` blank unless the ledger itself has no GPA and no coursework.
+
 #### Action Verb & Volume Checks
 - Every bullet starts with an approved verb from the lexicon (no passive or adverb openers)
 - Total items ≥ 4, total bullets ≥ 14
 - At least 4 SHORT (15-20 word) bullets
 - Majority STANDARD (22-28 words), max 2 LONG (>28 words)
-- Lead role ≥ 4 bullets, supporting roles = 2 each, projects = 2-3 each
+- Every ledger role present (none dropped); role bullets tiered 4 / 2-3 / 1-2 by relevance; at most 2 projects at 2-3 bullets each
 
 **If any check fails, fix it now.** Do not pass non-compliant content to Phase 3.
 
@@ -457,6 +467,8 @@ const content = {
   },
 };
 ```
+
+**Education is required content, never filler.** `education.details` MUST always carry the canonical `GPA: 3.6/4.0 | Coursework: …` line sourced from `career_ledger.yaml`. Never emit blank `details`, and never drop GPA or coursework to save space — trim a bullet elsewhere instead.
 
 ### Step 3: Estimate Page Fill, Then Generate
 

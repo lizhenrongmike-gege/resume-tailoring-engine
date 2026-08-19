@@ -102,6 +102,8 @@ def render_pod_prompt(pod_index, pod_jobs, project_root):
         "- Do not use packet contents as keyword, requirement, gap, or experience-selection guidance. Read the full JD yourself and apply `SKILL.md`.",
         "- Complete one job end-to-end before opening the next job. Do not wait until the whole pod is analyzed before writing artifacts.",
         "- Controller owns authoritative PDF conversion and density verification. Worker-side PDF checks are optional diagnostics, not final truth.",
+        "- Scripts are plumbing only. Prep (`batch_prepare_pods.py`) and the controller (PDF conversion + density check) are the ONLY batch scripts. You personally produce every resume's content — summary, skills, experience selection, bullet wording, projects, education — by reasoning through `SKILL.md`. Do NOT create, run, or import any script that authors, pads, expands, templates, or mutates resume content (no manual-plan materializer, no archetype / local-artifacts generator, no per-achievement suffix bank).",
+        "- Repair underfill only by revising content: add a truthful high-relevance achievement, or accept the whitespace. Never pad, template, or blank a field to pass a check. Education `details` must always carry the ledger's canonical GPA + Coursework line — never blank.",
         "",
         "## Jobs In This Pod",
     ]
