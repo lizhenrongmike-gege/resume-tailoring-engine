@@ -21,7 +21,7 @@ def derive_slug(company_name):
     slug = company_name.lower().strip()
     slug = re.sub(r"[^a-z0-9]+", "_", slug)
     slug = slug.strip("_")
-    return slug
+    return slug or "company"
 
 
 def normalize_cell_text(value):
@@ -42,16 +42,10 @@ def normalize_cell_text(value):
     return text
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: batch_read_excel.py <path_to_xlsx>", file=sys.stderr)
-        sys.exit(1)
-
-    xlsx_path = sys.argv[1]
-
+def read_entries(xlsx_path):
+    """Parse batch Excel rows into structured entries."""
     if not os.path.exists(xlsx_path):
-        print(f"Error: file not found: {xlsx_path}", file=sys.stderr)
-        sys.exit(1)
+        raise FileNotFoundError(xlsx_path)
 
     wb = load_workbook(xlsx_path)
     ws = wb.active
@@ -84,14 +78,39 @@ def main():
         })
 
     if not entries:
-        print("Error: no data rows found in Excel", file=sys.stderr)
+        raise ValueError("no data rows found in Excel")
+
+    return entries
+
+
+def write_manifest(entries, manifest_path="output/summaries/manifest.json"):
+    """Write row_index to slug manifest and return it."""
+    manifest_dir = os.path.dirname(os.fspath(manifest_path))
+    if manifest_dir:
+        os.makedirs(manifest_dir, exist_ok=True)
+    manifest = {str(e["row_index"]): e["slug"] for e in entries}
+    with open(manifest_path, "w") as f:
+        json.dump(manifest, f, indent=2)
+    return manifest
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: batch_read_excel.py <path_to_xlsx>", file=sys.stderr)
         sys.exit(1)
 
-    # Write manifest
-    os.makedirs("output/summaries", exist_ok=True)
-    manifest = {str(e["row_index"]): e["slug"] for e in entries}
-    with open("output/summaries/manifest.json", "w") as f:
-        json.dump(manifest, f, indent=2)
+    xlsx_path = sys.argv[1]
+
+    try:
+        entries = read_entries(xlsx_path)
+    except FileNotFoundError:
+        print(f"Error: file not found: {xlsx_path}", file=sys.stderr)
+        sys.exit(1)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    write_manifest(entries)
 
     # Output JSON to stdout
     print(json.dumps(entries, indent=2))

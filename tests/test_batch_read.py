@@ -49,6 +49,31 @@ def test_slug_collision():
     assert "testcorp_2" in slugs, f"Missing 'testcorp_2': {slugs}"
 
 
+def test_empty_normalized_slugs_use_safe_fallback_with_collision_suffixes():
+    """Company names that normalize empty should still get safe slugs."""
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.append(["company", "Job Description Text"])
+    worksheet.append(["!!!", "First fallback JD text."])
+    worksheet.append(["公司", "Second fallback JD text."])
+
+    with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as handle:
+        temp_path = handle.name
+
+    try:
+        workbook.save(temp_path)
+        result = run_script(temp_path)
+        assert result.returncode == 0, f"Script failed: {result.stderr}"
+
+        entries = json.loads(result.stdout)
+        slugs = [entry["slug"] for entry in entries]
+        assert slugs == ["company", "company_2"]
+        assert all(slug for slug in slugs)
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+
+
 def test_manifest_written():
     """Script should write manifest.json."""
     run_script(FIXTURE)
@@ -101,6 +126,36 @@ def test_skips_nan_like_company_values():
     finally:
         if os.path.exists(temp_path):
             os.remove(temp_path)
+
+
+def test_read_entries_function_returns_entries_without_cli():
+    """read_entries should expose the parser for batch v2 prep scripts."""
+    from scripts import batch_read_excel
+
+    entries = batch_read_excel.read_entries(FIXTURE)
+
+    assert len(entries) == 3
+    assert entries[0]["company"] == "TestCorp"
+    assert entries[0]["slug"] == "testcorp"
+    assert entries[0]["row_index"] == 2
+    assert entries[0]["jd_text"]
+
+
+def test_write_manifest_function_accepts_custom_path(tmp_path):
+    """write_manifest should let v2 tests avoid the legacy output directory."""
+    from scripts import batch_read_excel
+
+    entries = [
+        {"row_index": 2, "slug": "alpha"},
+        {"row_index": 5, "slug": "beta"},
+    ]
+    manifest_path = tmp_path / "manifest.json"
+
+    batch_read_excel.write_manifest(entries, manifest_path)
+
+    with open(manifest_path) as handle:
+        manifest = json.load(handle)
+    assert manifest == {"2": "alpha", "5": "beta"}
 
 
 if __name__ == "__main__":

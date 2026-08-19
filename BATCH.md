@@ -19,6 +19,80 @@ The batch tool supports three input sources:
 
 All three files use the same format: Column A = Company Name, Column B = Job Description text. Extra columns (url, location) are ignored by the parser.
 
+## Batch v2: Pod-Based Context Architecture
+
+Batch v2 keeps the `SKILL.md` quality process intact while reducing repeated
+context. Instead of dispatching one worker per resume, v2 assigns 3-5
+independent resumes to one worker pod. The worker reads `SKILL.md` and
+`career_ledger.yaml` once, then processes each job description sequentially from
+the generated reasoning packets and raw JD files.
+
+Prepare a pod-based run with:
+
+```bash
+python3 scripts/batch_prepare_pods.py inputs/batch_jds.xlsx \
+  --pod-size 5 \
+  --project-root "$(pwd)"
+```
+
+The preparation command writes a run directory with these generated files:
+
+```text
+output/runs/{batch_id}/manifest.json
+output/runs/{batch_id}/jobs/{slug}/jd.txt
+output/runs/{batch_id}/jobs/{slug}/reasoning_packet.yaml
+output/runs/{batch_id}/pods/pod_01.md
+```
+
+Dispatch one subagent per `output/runs/{batch_id}/pods/pod_XX.md` file. Give the
+worker the pod file path and project root; do not paste full job descriptions
+unless the worker cannot access files. Each pod prompt contains the job packet
+paths and instructs the worker to read `SKILL.md` once, read
+`career_ledger.yaml` once, then tailor each job independently in sequence.
+
+The reasoning packet is advisory. The worker must still read the full JD,
+inspect `career_ledger.yaml`, choose experiences, write bullets, and enforce
+the `SKILL.md` reframing rules. Packet keyword guesses or gap notes are only
+briefing context; they are not final tailoring decisions.
+
+V2 artifact policy:
+
+- Create a standalone generator script for each resume.
+- Render every generator through `scripts/resume_template.js`. In this worktree
+  that module delegates to the root-level `scripts/resume_template.js`, so batch
+  output uses the same formatting as the main workspace.
+- Create the `.docx` output and `.pdf` output when conversion is available.
+- Education details are not optional filler. Source school, degree, GPA, and
+  coursework from `career_ledger.yaml`; each job must include a compact
+  JD-specific `education.details` line with both `GPA:` and `Coursework:` when
+  those ledger fields exist.
+- Create a compact decision log for each job:
+  `output/runs/{batch_id}/jobs/{slug}/decision_log.yaml`.
+- Do not default-create `output/summaries/{slug}.yaml`,
+  `output/reports/{slug}_skill_report.md`, `output/grades/{slug}_grade.yaml`,
+  or `output/scripts/_batch_resume_content_*.js` modules.
+
+## Boundary: scripts are plumbing only
+
+Batch content is produced **only** by pod worker agents reasoning through
+`SKILL.md` (JD keywords → ledger scoring → selection → bullets). The batch
+scripts are plumbing: `batch_prepare_pods.py` prepares the run, and the
+controller converts DOCX→PDF, runs density checks, and organizes output. **No
+script may author, pad, expand, template, or mutate resume content.**
+
+- Do not create or run a content-generating batch script (e.g. a manual-plan
+  materializer, an archetype / local-artifacts generator, or a per-achievement
+  suffix bank). If one appears, it is off-book and must not be used.
+- Repair underfill by having the agent revise the tailoring (add a truthful
+  achievement, or accept the whitespace) — never by code-side padding,
+  templating, or field-blanking.
+- Density and one-page are verified gates; content fidelity is not. Never let a
+  script satisfy a verified gate by degrading unverified content.
+
+## Legacy Batch v1 Flow
+
+The remaining steps describe the original one-worker-per-JD flow and still use legacy summaries.
+
 ## Prerequisites (run once before dispatching)
 
 1. **Python deps:** `pip install openpyxl pyyaml`
@@ -76,6 +150,9 @@ INSTRUCTIONS:
   output/keywords/jd_keywords_{slug}.yaml, gap resolution, fit assessment.
 - Run Phase 2 fully: shortlist (with reframing gate), select, write bullets
   (with JD verb mirroring), summary + skills (3-criteria filter), full audit.
+- In the education block, include ledger GPA and select JD-relevant coursework
+  from `career_ledger.yaml`; do not leave `education.details` blank when GPA or
+  coursework exists in the ledger.
 - Run Phase 3 fully: generate script saved as output/scripts/generate_{slug}_resume.js,
   build .docx, convert to PDF, PDF verification using the SKILL.md two-stage
   gate (Stage 1: target ≥66 lines; Stage 2: enforce 1 page). If underfilled,
